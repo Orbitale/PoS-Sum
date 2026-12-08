@@ -20,6 +20,9 @@ sed -i -E "0,/^version *= *\"[^\"]*\"/s~^version *= *\"[^\"]*\"~version = \"$tag
 json=$(cat package.json)
 echo "$json" | jq ".version=\"$tag\"" | sed 's/  /\t/g' > package.json
 
+# Version displayed by local builds (src-tauri/build.rs). Not committed: the release workflow writes the real tag.
+echo "v$tag-dev" > release-name
+
 # Sanity checks, which also update Cargo.lock with the new version.
 pnpm test
 cargo check --manifest-path src-tauri/Cargo.toml

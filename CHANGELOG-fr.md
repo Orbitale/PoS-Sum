@@ -1,4 +1,4 @@
-# prochaine version...
+# v1.1.0
 
 - Refonte de la page de configuration, désormais divisée en sections "Entreprise / Boutique" et "Application", et ajout des coordonnées/adresse de l'entreprise
 - Ajout de la prise en charge optionnelle de la TVA : taux de TVA sur les produits et les produits personnalisés, et montants de TVA sur les commandes et les factures

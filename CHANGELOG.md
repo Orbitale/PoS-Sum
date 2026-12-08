@@ -1,4 +1,4 @@
-# next...
+# v1.1.0
 
 - Revamp the configuration page, now split into "Company / Shop" and "Application" sections, and add the company details/address
 - Add optional VAT support: VAT rate on products and custom products, and VAT amounts on orders and invoices
