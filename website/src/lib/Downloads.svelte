@@ -158,6 +158,8 @@
 		</p>
 	{/if}
 
+	<p><a href={RELEASES_PAGE}>🔗 {t.allReleases}</a></p>
+
 	<div class="tabs" role="tablist">
 		{#each PLATFORMS as p (p)}
 			<button role="tab" aria-selected={selected === p} class:active={selected === p} onclick={() => (selected = p)}>
@@ -177,7 +179,7 @@
 			<ul class="others">
 				{#each files.slice(1) as f (f.file)}
 					<li>
-						<a href="{LATEST}/{f.file}">{label(f)}</a>
+						<a href="{LATEST}/{f.file}">💾 {label(f)}</a>
 						<code class="filename">{f.file}</code>
 					</li>
 				{/each}
@@ -188,8 +190,6 @@
 			<p class="note">{t.notes[selected]}</p>
 		{/if}
 	</div>
-
-	<p><a href={RELEASES_PAGE}>ℹ️ {t.allReleases} →</a></p>
 </div>
 
 <style>
@@ -256,7 +256,6 @@
 		font-weight: 600;
 	}
 	.filename {
-		display: block;
 		font-size: 12px;
 		opacity: 0.6;
 	}
