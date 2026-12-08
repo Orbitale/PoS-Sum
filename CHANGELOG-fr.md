@@ -1,28 +1,65 @@
 # prochaine version...
 
+- Refonte de la page de configuration, désormais divisée en sections "Entreprise / Boutique" et "Application", et ajout des coordonnées/adresse de l'entreprise
+- Ajout de la prise en charge optionnelle de la TVA : taux de TVA sur les produits et les produits personnalisés, et montants de TVA sur les commandes et les factures
+- Ajout d'un système de facturation simple : impression d'une facture (en PDF, ou avec une imprimante accessible au système) pour n'importe quelle commande, avec les coordonnées du client en option
+- Ajout du détail des commandes et de la modification des commandes
+- Le chargement d'un exemple de boutique peut mettre à jour certaines valeurs de configuration (par exemple la prise en charge de la TVA), en plus de remplacer tous les produits et catégories
+- Les fichiers des versions ont désormais des noms fixes, pour que les liens de téléchargement pointent toujours vers la dernière version. Linux est désormais disponible en amd64 et arm64 (AppImage et exécutable), macOS sous forme d'une image disque universelle unique, et les paquets .deb/.rpm ne sont plus fournis
+- Nouveau site web en anglais et en français, avec des captures d'écran, les téléchargements pour chaque système, et ce journal des modifications
+- Mise à jour des bibliothèques et dépendances, et migration vers Vitest 5
+
+# v1.0.7
+
+- Ajout d'un système de sauvegardes/backups de la base de données dans la configuration : sauvegarde de la base actuelle avec un nom optionnel, et restauration d'une sauvegarde, avec en option une sauvegarde préalable de l'état actuel
+- Les versions ne sont plus marquées comme préversions (on sort de la phase "prototype")
+- Ajout d'un backend navigateur basé sur IndexedDB (sauvegardes de la base comprises) pour faciliter de futurs tests E2E, et une éventuelle version "en ligne".
+
+# v1.0.6
+
+- Utilisation du pavé numérique de l'application dans davantage de formulaires : produits, catégories, produits personnalisés, prix et commentaires
+- Légère amélioration de la fenêtre d'encaissement
+- Ajout de libellés accessibles aux boutons de quantité
+- Ajout de tests automatisés, exécutés en intégration continue
+
+# v1.0.5
+
+- Corrections du processus de release
+
+# v1.0.4
+
 - Mise à jour des bibliothèques et dépendances
-- Refonte de l'affichage de la commande en cours sur la page "Ventes" pour plus de cohérence : la liste en "blocs" devient un vrai "tableau" aux proportions plus adaptées, les boutons sont légèrement réorganisés, et la taille est mieux ajustée en mode vertical.
-- Ajout d'un pavé numérique/clavier personnalisé pour ne plus utiliser le pavé numérique natif lors des paiements en espèces : le pavé natif est lent à charger et masque d'autres boutons car son affichage varie d'un appareil à l'autre, un pavé "virtuel" intégré directement à l'application est donc plus simple à gérer
+- Refonte de l'affichage de la commande en cours sur la page "Ventes" pour plus de cohérence : la liste en "blocs" devient un vrai "tableau" aux proportions plus adaptées, les boutons sont légèrement réorganisés, et la taille est mieux ajustée en mode vertical.
+- Ajout d'un pavé numérique/clavier personnalisé pour ne plus utiliser le pavé numérique natif lors des paiements en espèces : le pavé natif est lent à charger et masque d'autres boutons car son affichage varie d'un appareil à l'autre, un pavé "virtuel" intégré directement à l'application est donc plus simple à gérer
 - Correction des types importés depuis Bootstrap
+- La page "Ventes" est renommée "Point de vente"
+- Ajout du chèque comme moyen de paiement
+- Ajout des prix recommandés/libres : le prix d'un produit peut être modifié à chaque commande, et le prix unitaire ou le total de la commande peuvent être modifiés à l'encaissement
+- Ajout de commentaires sur les lignes de commande
+- Ajout de produits personnalisés optionnels, créés à la volée depuis le point de vente
+- Ajout d'un champ "poids" optionnel (en kg) sur les commandes, également exporté en CSV
+- Ajout du nom de la boutique, affiché dans la barre de navigation, et d'un réglage de thème clair/sombre
+- Ajout d'exemples de boutique (snack/bar, boutique de vêtements) qui peuvent remplacer les produits et catégories depuis la page de configuration
 
 # v1.0.3
 
-- Mise à jour des bibliothèques et dépendances
-- Correction du nom et de la description affichés de l'application
+- Correction des formulaires de produits et de catégories qui conservaient les valeurs de l'élément modifié précédemment
+- Correction de l'affichage du nom et de la description de l'application
 
 # v1.0.2
 
 - Légère mise à jour de la page "Ventes" pour mieux distinguer les catégories regroupées des produits seuls
+- Les produits peuvent désormais avoir un prix nul ou négatif
 - Correction d'un problème sur Android où l'application apparaissait sous les boutons principaux et la barre de notifications
 - Correction d'un problème où le voile sombre ne disparaissait pas à la fermeture du menu ou à l'ouverture d'une page depuis le menu
 - Correction de l'intégration JavaScript et CSS
-- Désactivation de la permission "accès à internet" : cette application peut fonctionner hors-ligne sans problème 👍
+- Désactivation de la permission "accès à internet" : cette application peut fonctionner hors-ligne sans problème 👍
 - Mise à jour des bibliothèques et dépendances
 - Mise à jour des données par défaut
 
 # v1.0.1
 
-- Corrections du processus de publication
+- Corrections du processus de release
 
 # v1.0.0
 

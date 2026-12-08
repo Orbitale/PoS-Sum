@@ -15,7 +15,7 @@
 		"lint": "prettier --check .",
 		"format": "prettier --write ."
 	},
-	"license": "MIT",
+	"license": "AGPL-3.0-or-later",
 	"dependencies": {
 		"@tauri-apps/api": "^2.12.5",
 		"@tauri-apps/plugin-dialog": "^2.8.4",
