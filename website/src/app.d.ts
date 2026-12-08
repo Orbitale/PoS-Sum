@@ -11,4 +11,8 @@ declare namespace App {
 	// interface Locals {}
 	// interface PageData {}
 	// interface Platform {}
+	interface PageState {
+		/** Index of the screenshot displayed full size (src/lib/Screenshots.svelte). */
+		screenshot?: number;
+	}
 }

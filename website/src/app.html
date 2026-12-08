@@ -4,6 +4,38 @@
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" />
 		<meta name="viewport" content="width=device-width" />
+		<script>
+			// Language redirection, run before anything is displayed.
+			// On the first visit of the English home page, visitors whose browser prefers French are sent to the French
+			// home page. The language is then stored, and only changes when the visitor switches language themselves
+			// (see src/routes/+layout.svelte), so they are never redirected against their choice.
+			(function () {
+				var KEY = 'POS_SUM_LANG';
+				var base = '%sveltekit.assets%';
+				var path = location.pathname;
+				if (path !== base + '/' && path !== base) return;
+				try {
+					var lang = localStorage.getItem(KEY);
+					if (lang !== 'en' && lang !== 'fr') {
+						// The first language of the browser's preferences that the website is available in.
+						var languages = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+						lang = 'en';
+						for (var i = 0; i < languages.length; i++) {
+							var code = String(languages[i]).toLowerCase().slice(0, 2);
+							if (code === 'fr' || code === 'en') {
+								lang = code;
+								break;
+							}
+						}
+						localStorage.setItem(KEY, lang);
+					}
+					// "replace": the browser's "back" button must not come back to the English page, which would redirect again.
+					if (lang === 'fr') location.replace(base + '/fr/' + location.search + location.hash);
+				} catch (e) {
+					// localStorage unavailable (private browsing, blocked storage): no redirection.
+				}
+			})();
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

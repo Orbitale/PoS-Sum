@@ -226,8 +226,8 @@
 	}
 	.tabs button.active {
 		opacity: 1;
-		color: #3b82f6;
-		border-bottom-color: #3b82f6;
+		color: var(--accent-color);
+		border-bottom-color: var(--accent-color);
 	}
 	.panel {
 		padding: 24px 0 8px;
@@ -237,14 +237,14 @@
 		flex-direction: column;
 		padding: 12px 24px;
 		border-radius: 12px;
-		background: #2563eb;
+		background: var(--accent-color);
 		color: #fff !important;
 		text-decoration: none !important;
 		font-weight: 600;
 		font-size: 18px;
 	}
 	.primary:hover {
-		background: #1d4ed8;
+		background: var(--accent-hover-color);
 	}
 	.primary small {
 		font-weight: 400;
@@ -262,8 +262,8 @@
 	.note {
 		margin-top: 16px;
 		padding: 8px 16px;
-		border-left: 3px solid #3b82f6;
-		background: rgba(59, 130, 246, 0.08);
+		border-left: 3px solid var(--accent-color);
+		background: hsl(from var(--accent-color) h s l / 0.08);
 		border-radius: 4px;
 		font-size: 14px;
 	}
