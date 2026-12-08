@@ -26,7 +26,7 @@ jobs:
       - name: Create draft release
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --verify-tag \
-            --title "$TAG" --notes "See the assets below to download the installer for your platform."
+            --title "$TAG" --notes "See the assets below to download the application for your platform."
 
   build:
     needs: create-release
@@ -40,6 +40,12 @@ jobs:
           - { name: macos, runner: macos-latest }
           - { name: android, runner: ubuntu-22.04 }
     runs-on: ${{ matrix.runner }}
+    # Job-level permissions replace the workflow-level ones, so "contents: write" is repeated here.
+    permissions:
+      contents: write # upload files to the release
+      id-token: write # get the OIDC token used to sign the attestations with Sigstore
+      attestations: write # store the attestations on the repository
+      artifact-metadata: write # create the artifact storage records
     defaults:
       run:
         shell: bash
@@ -68,10 +74,10 @@ jobs:
       - name: Build (Windows)
         if: matrix.name == 'windows'
         run: |
-          pnpm tauri build --bundles msi,nsis
+          pnpm tauri build --bundles msi
           mkdir -p out
+          cp src-tauri/target/release/pos_sum.exe out/PoS-Sum_windows_x64.exe
           cp src-tauri/target/release/bundle/msi/*.msi out/PoS-Sum_windows_x64.msi
-          cp src-tauri/target/release/bundle/nsis/*-setup.exe out/PoS-Sum_windows_x64-setup.exe
 
       - name: Build (Linux)
         if: startsWith(matrix.name, 'linux')
@@ -105,6 +111,13 @@ jobs:
           pnpm tauri android build --apk
           mkdir -p out
           cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk out/PoS-Sum_android.apk
+
+      # Lets anyone check that a file was built by this workflow, from this repository:
+      #   gh attestation verify <file> --repo Orbitale/PoS-Sum
+      - name: Attest build provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: 'out/*'
 
       - name: Upload files to the release
         run: gh release upload "$TAG" out/* --clobber

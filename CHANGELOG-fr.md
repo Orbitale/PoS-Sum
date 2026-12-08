@@ -1,3 +1,9 @@
+# v1.1.1 (2026-12-08)
+
+- Le fichier `.exe` pour Windows est désormais un exécutable autonome, qui se lance sans installation (c'était auparavant un second installateur). L'installateur `.msi` reste disponible pour installer l'application
+- Chaque fichier des versions est désormais attesté par GitHub : n'importe qui peut vérifier qu'il a été construit par le workflow de publication officiel du dépôt PoS-Sum, avec `gh attestation verify <fichier> --repo Orbitale/PoS-Sum`
+- Site web : suppression de la barre de recherche, explication pour vérifier un téléchargement, et petites améliorations de la page de téléchargement
+
 # v1.1.0 (2026-12-08)
 
 - Refonte de la page de configuration, désormais divisée en sections "Entreprise / Boutique" et "Application", et ajout des coordonnées/adresse de l'entreprise

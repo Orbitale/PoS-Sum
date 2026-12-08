@@ -3,7 +3,7 @@
 
 	type Platform = 'windows' | 'linux' | 'macos' | 'android';
 	type Arch = 'amd64' | 'arm64';
-	type FileType = 'setup' | 'msi' | 'appimage' | 'binary' | 'dmg' | 'apk';
+	type FileType = 'exe' | 'msi' | 'appimage' | 'binary' | 'dmg' | 'apk';
 
 	interface DownloadFile {
 		type: FileType;
@@ -23,7 +23,7 @@
 	// The first file of each platform is the recommended one.
 	const FILES: Record<Platform, DownloadFile[]> = {
 		windows: [
-			{ type: 'setup', file: 'PoS-Sum_windows_x64-setup.exe' },
+			{ type: 'exe', file: 'PoS-Sum_windows_x64.exe' },
 			{ type: 'msi', file: 'PoS-Sum_windows_x64.msi' }
 		],
 		linux: [
@@ -45,7 +45,7 @@
 			allReleases: 'All releases and release notes on GitHub',
 			names: { windows: 'Windows', linux: 'Linux', macos: 'macOS', android: 'Android' },
 			types: {
-				setup: 'Installer (.exe)',
+				exe: 'Standalone executable (.exe)',
 				msi: 'Installer (.msi)',
 				appimage: 'AppImage',
 				binary: 'Standalone executable',
@@ -67,7 +67,7 @@
 			allReleases: 'Toutes les versions et notes de version sur GitHub',
 			names: { windows: 'Windows', linux: 'Linux', macos: 'macOS', android: 'Android' },
 			types: {
-				setup: 'Installateur (.exe)',
+				exe: 'Exécutable autonome (.exe)',
 				msi: 'Installateur (.msi)',
 				appimage: 'AppImage',
 				binary: 'Exécutable autonome',

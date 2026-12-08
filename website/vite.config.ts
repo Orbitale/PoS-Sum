@@ -43,6 +43,7 @@ function includeMarkdown(): Plugin {
 const common = {
 	github: repo,
 	logo: '/logo.png',
+	search: false,
 	themeColor: { light: '#ffffff', dark: '#1b1b1f', primary: '#3b82f6', hover: '#2563eb' }
 };
 
@@ -66,11 +67,7 @@ const fr = {
 		previousPage: 'Page précédente',
 		nextPage: 'Page suivante',
 		localeSwitcher: 'Langue',
-		localePageUnavailable: "Cette page n'existe pas en français : retour à l'accueil.",
-		searchPlaceholder: 'Rechercher',
-		searchNoResults: 'Aucun résultat',
-		searchClose: 'Fermer',
-		searchClear: 'Effacer'
+		localePageUnavailable: "Cette page n'existe pas en français : retour à l'accueil."
 	}
 };
 
