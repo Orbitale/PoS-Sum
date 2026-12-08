@@ -3,6 +3,9 @@
 - The Windows `.exe` file is now a standalone executable that runs without installation (it was previously a second installer). The `.msi` installer is still available to install the app
 - Every release file is now attested by GitHub, so anyone can check that it was built by the official release workflow from the PoS-Sum repository, with `gh attestation verify <file> --repo Orbitale/PoS-Sum`
 - Website: remove the search bar, explain how to verify a download, and small enhancements of the download page
+- Website: screenshots of the home page can be viewed full size without leaving the page (closed with the browser's "back" button, the Escape key, or a click outside the image)
+- Website: the home page redirects to the French version on a first visit with a browser in French, and remembers the language chosen with the language selector
+- Website: new animated accent color for links, buttons and the home page, the home page background now spans the whole width, the full navigation bar is shown from 700px wide instead of 1440px, and switching between dark and light modes is instant
 
 # v1.1.0 (2026-12-08)
 
