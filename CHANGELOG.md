@@ -1,4 +1,4 @@
-# v1.1.0
+# v1.1.0 (2026-12-08)
 
 - Revamp the configuration page, now split into "Company / Shop" and "Application" sections, and add the company details/address
 - Add optional VAT support: VAT rate on products and custom products, and VAT amounts on orders and invoices
@@ -9,24 +9,24 @@
 - New website in English and French, with screenshots, downloads for every system, and this changelog
 - Update libraries and dependencies, and migrate to Vitest 5
 
-# v1.0.7
+# v1.0.7 (2026-11-24)
 
 - Add a database saves/backups system in the configuration: save the current database with an optional name, and restore a save, optionally backing up the current state first
 - Releases are no longer marked as pre-releases (we got out of the "prototype" phase)
 - Add a browser backend based on IndexedDB (including database saves) to ease future end-to-end tests, and maybe an "online" version
 
-# v1.0.6
+# v1.0.6 (2026-11-23)
 
 - Use the app's numpad in more forms: products, categories, custom products, prices and comments
 - Slight enhancement of the checkout window
 - Add accessible labels to the quantity buttons
 - Add automated tests, and run them in CI
 
-# v1.0.5
+# v1.0.5 (2026-11-22)
 
 - Fixes for the release process
 
-# v1.0.4
+# v1.0.4 (2026-11-22)
 
 - Update libraries and dependencies
 - Refactor design for current order in the Sales page for more consistency: convert "blocks" list to an actual "table" for better proportions, rearrange buttons a bit, and make size more fixed in vertical mode.
@@ -41,12 +41,12 @@
 - Add the shop name, displayed in the navigation bar, and a light/dark theme setting
 - Add shop examples (snack bar, clothing shop) that can replace the products and categories from the configuration page
 
-# v1.0.3
+# v1.0.3 (2026-04-03)
 
 - Fix product and category forms keeping the values of the previously edited item
 - Fix displayed application name and description
 
-# v1.0.2
+# v1.0.2 (2026-04-03)
 
 - Slight update on the "Sales" page to better distinguish grouped categories vs single products
 - Allow products with a zero or negative price
@@ -57,10 +57,10 @@
 - Update libraries and dependencies
 - Update default data
 
-# v1.0.1
+# v1.0.1 (2026-03-18)
 
 - Fixes for the release process
 
-# v1.0.0
+# v1.0.0 (2026-03-18)
 
 First release 🚀

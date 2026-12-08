@@ -1,4 +1,4 @@
-# v1.1.0
+# v1.1.0 (2026-12-08)
 
 - Refonte de la page de configuration, désormais divisée en sections "Entreprise / Boutique" et "Application", et ajout des coordonnées/adresse de l'entreprise
 - Ajout de la prise en charge optionnelle de la TVA : taux de TVA sur les produits et les produits personnalisés, et montants de TVA sur les commandes et les factures
@@ -9,24 +9,24 @@
 - Nouveau site web en anglais et en français, avec des captures d'écran, les téléchargements pour chaque système, et ce journal des modifications
 - Mise à jour des bibliothèques et dépendances, et migration vers Vitest 5
 
-# v1.0.7
+# v1.0.7 (2026-11-24)
 
 - Ajout d'un système de sauvegardes/backups de la base de données dans la configuration : sauvegarde de la base actuelle avec un nom optionnel, et restauration d'une sauvegarde, avec en option une sauvegarde préalable de l'état actuel
 - Les versions ne sont plus marquées comme préversions (on sort de la phase "prototype")
 - Ajout d'un backend navigateur basé sur IndexedDB (sauvegardes de la base comprises) pour faciliter de futurs tests E2E, et une éventuelle version "en ligne".
 
-# v1.0.6
+# v1.0.6 (2026-11-23)
 
 - Utilisation du pavé numérique de l'application dans davantage de formulaires : produits, catégories, produits personnalisés, prix et commentaires
 - Légère amélioration de la fenêtre d'encaissement
 - Ajout de libellés accessibles aux boutons de quantité
 - Ajout de tests automatisés, exécutés en intégration continue
 
-# v1.0.5
+# v1.0.5 (2026-11-22)
 
 - Corrections du processus de release
 
-# v1.0.4
+# v1.0.4 (2026-11-22)
 
 - Mise à jour des bibliothèques et dépendances
 - Refonte de l'affichage de la commande en cours sur la page "Ventes" pour plus de cohérence : la liste en "blocs" devient un vrai "tableau" aux proportions plus adaptées, les boutons sont légèrement réorganisés, et la taille est mieux ajustée en mode vertical.
@@ -41,12 +41,12 @@
 - Ajout du nom de la boutique, affiché dans la barre de navigation, et d'un réglage de thème clair/sombre
 - Ajout d'exemples de boutique (snack/bar, boutique de vêtements) qui peuvent remplacer les produits et catégories depuis la page de configuration
 
-# v1.0.3
+# v1.0.3 (2026-04-03)
 
 - Correction des formulaires de produits et de catégories qui conservaient les valeurs de l'élément modifié précédemment
 - Correction de l'affichage du nom et de la description de l'application
 
-# v1.0.2
+# v1.0.2 (2026-04-03)
 
 - Légère mise à jour de la page "Ventes" pour mieux distinguer les catégories regroupées des produits seuls
 - Les produits peuvent désormais avoir un prix nul ou négatif
@@ -57,10 +57,10 @@
 - Mise à jour des bibliothèques et dépendances
 - Mise à jour des données par défaut
 
-# v1.0.1
+# v1.0.1 (2026-03-18)
 
 - Corrections du processus de release
 
-# v1.0.0
+# v1.0.0 (2026-03-18)
 
 Première version 🚀
