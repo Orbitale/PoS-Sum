@@ -1,7 +1,7 @@
 {
 	"name": "pos_sum_website",
+	"private": true,
 	"license": "AGPL-3.0-or-later",
-	"version": "../package.json",
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",

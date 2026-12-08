@@ -3,3 +3,5 @@ packages:
 
 allowBuilds:
   esbuild: true
+  # Dependency of the website's Sveltepress theme (image optimization), not used by the site.
+  sharp: false

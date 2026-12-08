@@ -9,8 +9,9 @@ import { defineConfig, type Plugin } from 'vite';
 
 const repo = 'https://github.com/Orbitale/PoS-Sum';
 
-// GitHub Pages serves the site from /PoS-Sum. Set SITE_BASE='' for a custom domain.
-const base = (process.env.SITE_BASE ?? '/PoS-Sum') as '' | `/${string}`;
+// The site is served at the root of its custom domain (https://pos-sum.app).
+// Set SITE_BASE=/PoS-Sum to serve it from https://orbitale.github.io/PoS-Sum/ instead.
+const base = (process.env.SITE_BASE ?? '') as '' | `/${string}`;
 
 /**
  * Replaces `<!-- include: path/to/file.md -->` in Markdown pages with the content of that file,
