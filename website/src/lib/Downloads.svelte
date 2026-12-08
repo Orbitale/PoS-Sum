@@ -189,7 +189,7 @@
 		{/if}
 	</div>
 
-	<p><a href={RELEASES_PAGE}>{t.allReleases} →</a></p>
+	<p><a href={RELEASES_PAGE}>ℹ️ {t.allReleases} →</a></p>
 </div>
 
 <style>
