@@ -6,6 +6,14 @@ Compatible with Android, Windows and Linux.
 
 Made with Tauri and Svelte.
 
+## Offline, and no tracking
+
+PoS-Sum never needs internet: all your data (products, orders, configuration) stays on your device.
+
+When internet is available, the app only uses it to check whether a new version exists, and to show its changelog. Nothing else.
+
+**No tracking:** no account, no analytics, no ads. The app sends no information about you, your shop or your sales to anyone. The update check is a simple anonymous request to read the latest version on GitHub, which, like any website, only sees the IP address the request comes from.
+
 ## Screenshots
 
 | Feature | Screenshot | - | Feature | Screenshot |

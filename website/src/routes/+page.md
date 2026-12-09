@@ -17,7 +17,9 @@ features:
   - title: Orders and invoices
     description: Browse past orders, edit their details, and print an invoice for any of them.
   - title: Works offline
-    description: All your data stays on your device. The app does not even request internet access.
+    description: The app never needs internet, and all your data stays on your device. When internet is available, it is only used to check whether a new version exists and show what changed.
+  - title: No tracking
+    description: No account, no analytics, no ads. The app sends no information about you, your shop or your sales to anyone.
 ---
 
 <script>

@@ -17,7 +17,9 @@ features:
   - title: Commandes et factures
     description: Consultez les commandes passées, modifiez leurs détails et imprimez la facture de chacune d'elles.
   - title: Fonctionne hors-ligne
-    description: Toutes vos données restent sur votre appareil. L'application ne demande même pas l'accès à internet.
+    description: L'application n'a jamais besoin d'internet, et toutes vos données restent sur votre appareil. Quand internet est disponible, il sert uniquement à vérifier si une nouvelle version existe et à afficher ses nouveautés.
+  - title: No tracking
+    description: Pas de compte, pas de statistiques, pas de publicité. L'application ne transmet aucune information sur vous, votre boutique ou vos ventes, à qui que ce soit.
 ---
 
 <script>

@@ -1,3 +1,7 @@
+# v1.1.2
+
+- Add an update check in the configuration: when a new version is available on GitHub, it lists the changes since the installed version, with a button to download it. On Android, the app now requests internet access, only for this check
+
 # v1.1.1 (2026-12-08)
 
 - The Windows `.exe` file is now a standalone executable that runs without installation (it was previously a second installer). The `.msi` installer is still available to install the app
