@@ -30,7 +30,12 @@ import {
 	withTransaction
 } from './db.ts';
 import { BackendError } from './errors.ts';
-import { CONFIGURATION_DEFAULTS, DATASETS, configurationOverrideKeys } from './seed.ts';
+import {
+	CONFIGURATION_DEFAULTS,
+	DATASETS,
+	configurationOverrideKeys,
+	isDatasetId
+} from './seed.ts';
 
 /** Same order as SQLite's default collation, which compares strings byte by byte. */
 function compare(a: string, b: string): number {
@@ -325,7 +330,7 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
 }
 
 export async function loadDefaultDataset(dataset: string): Promise<void> {
-	if (!Object.hasOwn(DATASETS, dataset)) {
+	if (!isDatasetId(dataset)) {
 		throw new BackendError(`Unknown default dataset: ${dataset}`);
 	}
 	const { categories, products, orders, configuration } = DATASETS[dataset];

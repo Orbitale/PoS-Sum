@@ -27,7 +27,7 @@ import {
 } from './commands.ts';
 import { BackendError } from './errors.ts';
 
-const PAYMENT_METHODS: readonly PaymentMethod[] = ['cash', 'card', 'check'];
+export const PAYMENT_METHODS: readonly PaymentMethod[] = ['cash', 'card', 'check'];
 
 function readCategory(args: Args): Category {
 	const payload = args.object('payload');

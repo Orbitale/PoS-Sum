@@ -4,8 +4,10 @@ import {
 	CONFIGURATION_DEFAULTS,
 	DATASET_IDS,
 	DATASETS,
-	configurationOverrideKeys
+	configurationOverrideKeys,
+	isDatasetId
 } from './seed.ts';
+import { PAYMENT_METHODS } from './invoke.ts';
 
 function readRustSource(path: string): string {
 	return readFileSync(new URL(`../../../src-tauri/src/${path}`, import.meta.url), 'utf8');
@@ -34,6 +36,17 @@ describe('seed data', () => {
 		const path = new URL(`../../../datasets/${id}.json`, import.meta.url);
 		const file = JSON.parse(readFileSync(path, 'utf8'));
 		expect(DATASETS[id]).toEqual(file);
+	});
+
+	it.each(DATASET_IDS)('only uses known payment methods in %s', (id) => {
+		for (const order of DATASETS[id].orders) {
+			expect(PAYMENT_METHODS).toContain(order.payment_method);
+		}
+	});
+
+	it('recognizes dataset ids', () => {
+		expect(isDatasetId('snackbar')).toBe(true);
+		expect(isDatasetId('toString')).toBe(false);
 	});
 
 	it.each(DATASET_IDS)('only overrides known configuration keys in %s', (id) => {

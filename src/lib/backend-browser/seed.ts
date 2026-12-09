@@ -13,14 +13,19 @@ export const CONFIGURATION_DEFAULTS: readonly ConfigurationEntry[] = [
 	{ id: 'vat_enabled', name: 'Activate VAT support', value: '0' }
 ];
 
-export const DATASETS = {
-	snackbar,
-	clothing
-} as const satisfies Record<string, DefaultDataset>;
+const DATASET_FILES = { snackbar, clothing };
 
-export type DatasetId = keyof typeof DATASETS;
+export type DatasetId = keyof typeof DATASET_FILES;
+
+// JSON imports type their values as plain strings, e.g. "cash" is a `string`, not a `PaymentMethod`:
+// the tests check that the files match the stricter types.
+export const DATASETS = DATASET_FILES as Record<DatasetId, DefaultDataset>;
 
 export const DATASET_IDS = Object.keys(DATASETS) as DatasetId[];
+
+export function isDatasetId(id: string): id is DatasetId {
+	return Object.hasOwn(DATASETS, id);
+}
 
 export function configurationOverrideKeys(): Set<string> {
 	return new Set(CONFIGURATION_DEFAULTS.map((entry) => entry.id));
