@@ -3,6 +3,7 @@
 	import { api_call, APP_TARGET } from '#lib/api.ts';
 	import { confirm } from '#lib/confirm.svelte.ts';
 	import DatabaseSavesModal from '#lib/components/DatabaseSavesModal.svelte';
+	import UpdateChecker from '#lib/components/UpdateChecker.svelte';
 	import type { AppVersion, Category } from '#lib/types.ts';
 	import { t, locale, availableLocales } from '#lib/i18n/index.ts';
 	import {
@@ -360,6 +361,9 @@
 								{/if}
 							</p>
 						{/if}
+					{/if}
+					{#if appVersion}
+						<UpdateChecker currentVersion={appVersion.version} />
 					{/if}
 				</div>
 			</div>

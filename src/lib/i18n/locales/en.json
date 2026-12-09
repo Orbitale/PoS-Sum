@@ -280,5 +280,15 @@
 	"languages": {
 		"fr": "Français",
 		"en": "English"
+	},
+	"updates": {
+		"title": "Updates",
+		"checking": "Checking for a new version...",
+		"offline": "Not connected to the internet, unable to check whether a new version exists",
+		"upToDate": "The application is up to date.",
+		"available": "A new version is available: {version}",
+		"error": "Unable to check whether a new version exists: {error}",
+		"download": "Open the website to download the new version",
+		"checkAgain": "Check again"
 	}
 }

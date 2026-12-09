@@ -281,5 +281,15 @@
 	"languages": {
 		"fr": "Français",
 		"en": "English"
+	},
+	"updates": {
+		"title": "Mises à jour",
+		"checking": "Recherche d'une nouvelle version...",
+		"offline": "Pas connecté à internet, impossible de vérifier si une nouvelle version existe",
+		"upToDate": "L'application est à jour.",
+		"available": "Une nouvelle version est disponible : {version}",
+		"error": "Impossible de vérifier si une nouvelle version existe : {error}",
+		"download": "Ouvrir le site pour télécharger la nouvelle version",
+		"checkAgain": "Vérifier à nouveau"
 	}
 }
