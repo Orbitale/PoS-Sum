@@ -20,10 +20,22 @@
 			['Configuration', 'Configuration: shop details, VAT, category grouping and language.']
 		],
 		fr: [
-			['Écran du point de vente', 'Point de vente : sélectionnez les produits pour les ajouter à la commande en cours.'],
-			['Tableau de bord', "Tableau de bord : chiffre d'affaires, transactions et ventes par produit."],
-			["Facture d'une commande", 'Commandes : consultation, modification et impression des factures.'],
-			["Modification d'un produit", 'Produits : prix, prix fixe ou libre, catégorie et disponibilité.'],
+			[
+				'Écran du point de vente',
+				'Point de vente : sélectionnez les produits pour les ajouter à la commande en cours.'
+			],
+			[
+				'Tableau de bord',
+				"Tableau de bord : chiffre d'affaires, transactions et ventes par produit."
+			],
+			[
+				"Facture d'une commande",
+				'Commandes : consultation, modification et impression des factures.'
+			],
+			[
+				"Modification d'un produit",
+				'Produits : prix, prix fixe ou libre, catégorie et disponibilité.'
+			],
 			['Liste des catégories', 'Catégories : classez les produits par couleur.'],
 			['Configuration', 'Configuration : boutique, TVA, regroupement des catégories et langue.']
 		]
@@ -32,7 +44,9 @@
 	const closeLabel = { en: 'Close', fr: 'Fermer' };
 
 	const images = [pos, dashboard, orders, product, categories, configuration];
-	const items = $derived(images.map((src, i) => ({ src, alt: captions[lang][i][0], caption: captions[lang][i][1] })));
+	const items = $derived(
+		images.map((src, i) => ({ src, alt: captions[lang][i][0], caption: captions[lang][i][1] }))
+	);
 
 	/*
 	 * The displayed screenshot is stored in the history state (SvelteKit "shallow routing"): opening one adds
@@ -40,7 +54,9 @@
 	 * Every other way of closing it (Escape, click outside the image, close button) goes back in history too,
 	 * so that the history stays the same as before opening it.
 	 */
-	const current = $derived(page.state.screenshot === undefined ? null : (items[page.state.screenshot] ?? null));
+	const current = $derived(
+		page.state.screenshot === undefined ? null : (items[page.state.screenshot] ?? null)
+	);
 
 	let dialog: HTMLDialogElement;
 
@@ -51,7 +67,8 @@
 
 	function open(event: MouseEvent, index: number) {
 		// Keep the browser's behavior for ctrl/cmd/shift/middle clicks (open the image in a new tab or window).
-		if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+		if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+			return;
 		event.preventDefault();
 		pushState('', { screenshot: index });
 	}
@@ -84,7 +101,13 @@
 </div>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (Escape is handled by the "cancel" event) -->
-<dialog bind:this={dialog} class="lightbox" aria-label={current?.alt} oncancel={onCancel} onclick={onDialogClick}>
+<dialog
+	bind:this={dialog}
+	class="lightbox"
+	aria-label={current?.alt}
+	oncancel={onCancel}
+	onclick={onDialogClick}
+>
 	{#if current}
 		<button type="button" class="close" onclick={close} aria-label={closeLabel[lang]}>✕</button>
 		<figure>

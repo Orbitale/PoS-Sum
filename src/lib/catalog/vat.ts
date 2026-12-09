@@ -70,5 +70,10 @@ export function formatVatForInput(vat: number): string {
 }
 
 export function isVatInRange(vat: number): boolean {
-	return !Number.isNaN(vat) && vat >= 0 && vat <= 100 && Math.abs(vat - Math.round(vat * 100) / 100) < 1e-9;
+	return (
+		!Number.isNaN(vat) &&
+		vat >= 0 &&
+		vat <= 100 &&
+		Math.abs(vat - Math.round(vat * 100) / 100) < 1e-9
+	);
 }

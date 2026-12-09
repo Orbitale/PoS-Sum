@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="%lang%">
 	<head>
 		<meta charset="utf-8" />
@@ -18,7 +18,10 @@
 					var lang = localStorage.getItem(KEY);
 					if (lang !== 'en' && lang !== 'fr') {
 						// The first language of the browser's preferences that the website is available in.
-						var languages = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+						var languages =
+							navigator.languages && navigator.languages.length
+								? navigator.languages
+								: [navigator.language || ''];
 						lang = 'en';
 						for (var i = 0; i < languages.length; i++) {
 							var code = String(languages[i]).toLowerCase().slice(0, 2);

@@ -9,7 +9,8 @@
 	const root = resolve('/');
 
 	/** @param {URL} url */
-	const languageOf = (url) => (url.pathname.startsWith(`${root}fr/`) || url.pathname === `${root}fr` ? 'fr' : 'en');
+	const languageOf = (url) =>
+		url.pathname.startsWith(`${root}fr/`) || url.pathname === `${root}fr` ? 'fr' : 'en';
 
 	// When the visitor goes from a page in one language to a page in the other one (with the language selector),
 	// that language becomes their choice: the home page will no longer redirect them according to their browser's

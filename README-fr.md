@@ -8,31 +8,31 @@ Développé avec Tauri et Svelte.
 
 ## Hors-ligne, et no tracking
 
-PoS-Sum n'a jamais besoin d'internet   toutes vos données (produits, commandes, configuration) restent sur votre appareil.
+PoS-Sum n'a jamais besoin d'internet : toutes vos données (produits, commandes, configuration) restent sur votre appareil.
 
 Quand internet est disponible, l'application s'en sert uniquement pour vérifier si une nouvelle version existe, et afficher son journal des modifications. Rien d'autre.
 
-**No tracking  ** pas de compte, pas de statistiques, pas de publicité. L'application ne transmet aucune information sur vous, votre boutique ou vos ventes, à qui que ce soit. La vérification des mises à jour est une simple requête anonyme pour lire la dernière version sur GitHub, qui, comme n'importe quel site web, voit seulement l'adresse IP d'où vient la requête.
+**No tracking :** pas de compte, pas de statistiques, pas de publicité. L'application ne transmet aucune information sur vous, votre boutique ou vos ventes, à qui que ce soit. La vérification des mises à jour est une simple requête anonyme pour lire la dernière version sur GitHub, qui, comme n'importe quel site web, voit seulement l'adresse IP d'où vient la requête.
 
 ## Captures d'écran
 
-| Fonctionnalité | Capture d'écran | - | Fonctionnalité | Capture d'écran |
-|---|---|---|---|---|
-| **Point de vente**<br>Sélectionnez sur les produits pour les ajouter à la commande en cours, puis encaissez. | ![Écran du point de vente](docs/screenshot_pos.png) | - | **Produits**<br>Gérez les produits : prix, prix fixe ou libre, catégorie et disponibilité. | ![Modification d'un produit](docs/screenshot_product_update.png) | - |
-| **Tableau de bord**<br>Chiffre d'affaires total, nombre de transactions et ventes par produit, avec export CSV. | ![Tableau de bord](docs/screenshot_dashboard.png) | - | **Catégories**<br>Classez les produits dans des catégories identifiées par une couleur. | ![Liste des catégories](docs/screenshot_categories_list.png) | - |
-| **Commandes et factures**<br>Consultez les commandes passées, modifiez-les et imprimez la facture de chacune d'elles. | ![Facture d'une commande](docs/screenshot_order_summary.png) | - | **Configuration**<br>Nom et adresse de la boutique, fonctionnalités optionnelles (champ « poids », produits personnalisés, TVA), regroupement des catégories sur l'écran de vente, et langue. | ![Configuration](docs/screenshot_configuration.png) | - |
+| Fonctionnalité                                                                                                        | Capture d'écran                                              | -   | Fonctionnalité                                                                                                                                                                                | Capture d'écran                                                  |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| **Point de vente**<br>Sélectionnez sur les produits pour les ajouter à la commande en cours, puis encaissez.          | ![Écran du point de vente](docs/screenshot_pos.png)          | -   | **Produits**<br>Gérez les produits : prix, prix fixe ou libre, catégorie et disponibilité.                                                                                                    | ![Modification d'un produit](docs/screenshot_product_update.png) | -   |
+| **Tableau de bord**<br>Chiffre d'affaires total, nombre de transactions et ventes par produit, avec export CSV.       | ![Tableau de bord](docs/screenshot_dashboard.png)            | -   | **Catégories**<br>Classez les produits dans des catégories identifiées par une couleur.                                                                                                       | ![Liste des catégories](docs/screenshot_categories_list.png)     | -   |
+| **Commandes et factures**<br>Consultez les commandes passées, modifiez-les et imprimez la facture de chacune d'elles. | ![Facture d'une commande](docs/screenshot_order_summary.png) | -   | **Configuration**<br>Nom et adresse de la boutique, fonctionnalités optionnelles (champ « poids », produits personnalisés, TVA), regroupement des catégories sur l'écran de vente, et langue. | ![Configuration](docs/screenshot_configuration.png)              | -   |
 
 ## Installation (développement local)
 
-Prérequis :
+Prérequis :
 
 - Node.js version 22 ou supérieure
 - PNPM version 10 ou supérieure
 - Rust et Cargo, version 1.93 ou supérieure
 
-Pour installer :
+Pour installer :
 
-- Vérifiez que vous disposez des prérequis nécessaires pour Tauri : https://tauri.app/start/prerequisites/
+- Vérifiez que vous disposez des prérequis nécessaires pour Tauri : https://tauri.app/start/prerequisites/
 - Lancez la commande `pnpm install`
 - Lancez la commande `pnpm tauri dev` pour commencer à travailler sur le projet (en mode "Application de bureau")
 

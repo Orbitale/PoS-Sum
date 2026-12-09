@@ -56,7 +56,8 @@
 			notes: {
 				windows: 'Windows x64 only.',
 				linux: 'AppImages and executables must be made executable (chmod +x) before running them.',
-				android: 'Android may ask you to allow installing apps from unknown sources before installing the APK.'
+				android:
+					'Android may ask you to allow installing apps from unknown sources before installing the APK.'
 			} as Partial<Record<Platform, string>>
 		},
 		fr: {
@@ -77,7 +78,8 @@
 			arch: { amd64: 'x64 / amd64', arm64: 'ARM / arm64' },
 			notes: {
 				windows: 'Windows x64 uniquement.',
-				linux: 'Les AppImages et les exécutables doivent être rendus exécutables (chmod +x) avant de les lancer.',
+				linux:
+					'Les AppImages et les exécutables doivent être rendus exécutables (chmod +x) avant de les lancer.',
 				android:
 					"Android peut vous demander d'autoriser l'installation d'applications de sources inconnues avant d'installer l'APK."
 			} as Partial<Record<Platform, string>>
@@ -115,7 +117,10 @@
 		const uaData = (navigator as any).userAgentData;
 		if (uaData?.getHighEntropyValues) {
 			try {
-				const { architecture, bitness } = await uaData.getHighEntropyValues(['architecture', 'bitness']);
+				const { architecture, bitness } = await uaData.getHighEntropyValues([
+					'architecture',
+					'bitness'
+				]);
 				if (architecture === 'arm' && bitness === '64') return 'arm64';
 				if (architecture === 'x86' && bitness === '64') return 'amd64';
 			} catch {
@@ -150,11 +155,16 @@
 
 <div class="downloads">
 	{#if version}
-		<p class="version">{t.latest} <a href="{RELEASES_PAGE}/tag/{version}"><strong>{version}</strong></a></p>
+		<p class="version">
+			{t.latest} <a href="{RELEASES_PAGE}/tag/{version}"><strong>{version}</strong></a>
+		</p>
 	{/if}
 	{#if detected}
 		<p class="detected">
-			{t.detected} <strong>{t.names[detected]}{#if detectedArch}&nbsp;{ARCH_NAMES[detectedArch]}{/if}</strong>
+			{t.detected}
+			<strong>
+				{t.names[detected]}{#if detectedArch}&nbsp;{ARCH_NAMES[detectedArch]}{/if}
+			</strong>
 		</p>
 	{/if}
 
@@ -162,7 +172,12 @@
 
 	<div class="tabs" role="tablist">
 		{#each PLATFORMS as p (p)}
-			<button role="tab" aria-selected={selected === p} class:active={selected === p} onclick={() => (selected = p)}>
+			<button
+				role="tab"
+				aria-selected={selected === p}
+				class:active={selected === p}
+				onclick={() => (selected = p)}
+			>
 				{t.names[p]}
 			</button>
 		{/each}

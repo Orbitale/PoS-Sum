@@ -110,7 +110,7 @@ export async function checkForUpdate(
 	locale: string,
 	fetchFn: typeof fetch = fetch
 ): Promise<UpdateCheckResult> {
-	parseVersion(currentVersion);
+	const current = parseVersion(currentVersion);
 	if (!current) {
 		return { status: 'error', error: `Unknown current version "${currentVersion}"` };
 	}

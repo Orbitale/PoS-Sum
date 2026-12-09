@@ -137,8 +137,8 @@ html:not(.svp-nav-vt)::view-transition-new(root) {
 @media (prefers-reduced-motion: no-preference) {
 	:root {
 		--accent-color: hsl(
-			from var(--accent-base-color) calc(h + var(--accent-hue-shift)) var(--accent-rainbow-saturation)
-				var(--accent-rainbow-lightness)
+			from var(--accent-base-color) calc(h + var(--accent-hue-shift))
+				var(--accent-rainbow-saturation) var(--accent-rainbow-lightness)
 		);
 		animation: accent-rainbow var(--accent-rainbow-duration) linear infinite;
 	}
@@ -158,16 +158,19 @@ html:not(.svp-nav-vt)::view-transition-new(root) {
 
 /* Title */
 .home-page .gradient-title.gradient-title {
-	--un-gradient: 45deg, var(--accent-color), hsl(from var(--accent-color) calc(h + 45.3) 94.6% 43.7%);
+	--un-gradient:
+		45deg, var(--accent-color), hsl(from var(--accent-color) calc(h + 45.3) 94.6% 43.7%);
 }
 .dark .home-page .gradient-title.gradient-title {
-	--un-gradient: 45deg, hsl(from var(--accent-color) calc(h + 4.5) 94.4% 71.4%),
+	--un-gradient:
+		45deg, hsl(from var(--accent-color) calc(h + 4.5) 94.4% 71.4%),
 		hsl(from var(--accent-color) calc(h + 56.5) 96.3% 56.3%);
 }
 
 /* "Download" button */
 .home-page .svp-action--primary.svp-action--primary {
-	--un-gradient: 45deg, var(--accent-color), hsl(from var(--accent-color) calc(h + 39.2) 90.6% 37.1%);
+	--un-gradient:
+		45deg, var(--accent-color), hsl(from var(--accent-color) calc(h + 39.2) 90.6% 37.1%);
 }
 .home-page .svp-action--primary.svp-action--primary:hover {
 	--un-shadow: 0 4px 16px hsl(from var(--accent-color) h s l / 0.35);
@@ -184,21 +187,37 @@ html:not(.svp-nav-vt)::view-transition-new(root) {
 	left: calc(50% - 50vw);
 	right: calc(50% - 50vw);
 	background:
-		radial-gradient(55% 55% at 30% 10%, hsl(from var(--accent-color) h s l / 0.14), transparent 70%),
+		radial-gradient(
+			55% 55% at 30% 10%,
+			hsl(from var(--accent-color) h s l / 0.14),
+			transparent 70%
+		),
 		radial-gradient(
 			45% 45% at 70% 12%,
 			hsl(from var(--accent-color) calc(h + 45.3) 94.6% 43.7% / 0.11),
 			transparent 65%
 		),
-		radial-gradient(30% 30% at 50% 35%, hsl(from var(--accent-color) calc(h + 2.9) 89.2% 60.2% / 0.08), transparent 60%);
+		radial-gradient(
+			30% 30% at 50% 35%,
+			hsl(from var(--accent-color) calc(h + 2.9) 89.2% 60.2% / 0.08),
+			transparent 60%
+		);
 }
 :root.dark .home-page.home-page::before {
 	background:
-		radial-gradient(55% 55% at 30% 10%, hsl(from var(--accent-color) calc(h + 4.5) 94.4% 71.4% / 0.18), transparent 70%),
+		radial-gradient(
+			55% 55% at 30% 10%,
+			hsl(from var(--accent-color) calc(h + 4.5) 94.4% 71.4% / 0.18),
+			transparent 70%
+		),
 		radial-gradient(
 			45% 45% at 70% 12%,
 			hsl(from var(--accent-color) calc(h + 56.5) 96.3% 56.3% / 0.13),
 			transparent 65%
 		),
-		radial-gradient(35% 35% at 50% 35%, hsl(from var(--accent-color) calc(h + 2.9) 89.2% 60.2% / 0.1), transparent 60%);
+		radial-gradient(
+			35% 35% at 50% 35%,
+			hsl(from var(--accent-color) calc(h + 2.9) 89.2% 60.2% / 0.1),
+			transparent 60%
+		);
 }

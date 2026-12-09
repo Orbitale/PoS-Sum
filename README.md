@@ -16,11 +16,11 @@ When internet is available, the app only uses it to check whether a new version 
 
 ## Screenshots
 
-| Feature | Screenshot | - | Feature | Screenshot |
-|---|---|---|---|---|
-| **Point of sale**<br>Select products to add them to the current order, then check out. | ![Point of sale screen](docs/screenshot_pos.png) | | **Products**<br>Manage products: price, fixed or free/modifiable price, category and availability. | ![Product edition](docs/screenshot_product_update.png) |
-| **Dashboard**<br>Total revenue, number of transactions and sales per product, with CSV export. | ![Dashboard](docs/screenshot_dashboard.png) | | **Categories**<br>Organize products into color-coded categories. | ![Categories list](docs/screenshot_categories_list.png) |
-| **Orders and invoices**<br>Browse past orders, edit details, and print an invoice for any of them. | ![Order invoice](docs/screenshot_order_summary.png) | | **Configuration**<br>Shop name and address, optional features (weight field, custom products, VAT), category grouping on the sales screen, and language. | ![Configuration](docs/screenshot_configuration.png) |
+| Feature                                                                                            | Screenshot                                          | -   | Feature                                                                                                                                                  | Screenshot                                              |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------- | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| **Point of sale**<br>Select products to add them to the current order, then check out.             | ![Point of sale screen](docs/screenshot_pos.png)    |     | **Products**<br>Manage products: price, fixed or free/modifiable price, category and availability.                                                       | ![Product edition](docs/screenshot_product_update.png)  |
+| **Dashboard**<br>Total revenue, number of transactions and sales per product, with CSV export.     | ![Dashboard](docs/screenshot_dashboard.png)         |     | **Categories**<br>Organize products into color-coded categories.                                                                                         | ![Categories list](docs/screenshot_categories_list.png) |
+| **Orders and invoices**<br>Browse past orders, edit details, and print an invoice for any of them. | ![Order invoice](docs/screenshot_order_summary.png) |     | **Configuration**<br>Shop name and address, optional features (weight field, custom products, VAT), category grouping on the sales screen, and language. | ![Configuration](docs/screenshot_configuration.png)     |
 
 ## Installation (local development)
 

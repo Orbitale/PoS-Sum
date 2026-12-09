@@ -499,7 +499,7 @@ describe('datasets and resets', () => {
 		await expect(invoke('list_categories')).resolves.toEqual([]);
 		await expect(invoke('list_orders')).resolves.toEqual([]);
 		const entries = await invoke<ConfigurationEntry[]>('list_configuration');
-   expect(entries).toHaveLength(7);
+		expect(entries).toHaveLength(7);
 		expect(entries.find((entry) => entry.id === 'shop_name')?.value).toBe('');
 	});
 });

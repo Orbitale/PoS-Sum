@@ -48,9 +48,9 @@ describe('orderVatCents', () => {
 			{ total: 301, vat: 5.5 },
 			{ total: 302, vat: 5.5 }
 		];
-		expect(vatAmountCents(items[0].total, items[0].vat) + vatAmountCents(items[1].total, items[1].vat)).toBe(
-			34
-		);
+		expect(
+			vatAmountCents(items[0].total, items[0].vat) + vatAmountCents(items[1].total, items[1].vat)
+		).toBe(34);
 		expect(orderVatCents(items)).toBe(33);
 	});
 });

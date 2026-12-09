@@ -336,31 +336,35 @@ export async function loadDefaultDataset(dataset: string): Promise<void> {
 		}
 	}
 
-	await withTransaction(['categories', 'products', 'orders', 'configuration'], 'readwrite', async (tx) => {
-		tx.objectStore('categories').clear();
-		tx.objectStore('products').clear();
-		tx.objectStore('orders').clear();
+	await withTransaction(
+		['categories', 'products', 'orders', 'configuration'],
+		'readwrite',
+		async (tx) => {
+			tx.objectStore('categories').clear();
+			tx.objectStore('products').clear();
+			tx.objectStore('orders').clear();
 
-		for (const category of categories) {
-			tx.objectStore('categories').put(category);
-		}
-		for (const product of products) {
-			tx.objectStore('products').put(product);
-		}
-		for (const order of orders) {
-			tx.objectStore('orders').add(order);
-		}
-
-		await ensureConfigurationDefaults(tx.objectStore('configuration'));
-		const configStore = tx.objectStore('configuration');
-		for (const [id, value] of Object.entries(configuration)) {
-			const entry: ConfigurationEntry | undefined = await promisify(configStore.get(id));
-			if (!entry) {
-				throw new BackendError(`Configuration not found: ${id}`);
+			for (const category of categories) {
+				tx.objectStore('categories').put(category);
 			}
-			configStore.put({ ...entry, value });
+			for (const product of products) {
+				tx.objectStore('products').put(product);
+			}
+			for (const order of orders) {
+				tx.objectStore('orders').add(order);
+			}
+
+			await ensureConfigurationDefaults(tx.objectStore('configuration'));
+			const configStore = tx.objectStore('configuration');
+			for (const [id, value] of Object.entries(configuration)) {
+				const entry: ConfigurationEntry | undefined = await promisify(configStore.get(id));
+				if (!entry) {
+					throw new BackendError(`Configuration not found: ${id}`);
+				}
+				configStore.put({ ...entry, value });
+			}
 		}
-	});
+	);
 }
 
 export async function resetDatabase(): Promise<void> {
