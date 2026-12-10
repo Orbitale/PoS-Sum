@@ -1,3 +1,13 @@
+# Prochaine version...
+
+- Android : l'application est prête à être publiée sur Google Play. Les versions de production produisent désormais aussi un Android App Bundle (`.aab`), exigé par Google Play
+- Vérification des mises à jour : le bouton de téléchargement ouvre désormais le Google Play Store quand l'application a été installée depuis celui-ci, et le site web sinon
+- Android : l'application s'appelle désormais « PoS-Sum » sur l'écran d'accueil (au lieu de « pos_sum »)
+- Ne prend plus en charge Android TV
+- Android : désactivation de l'inspection avec les outils de debug dans les versions de production (toujours disponible en activant le mode debug pendant le développement)
+- Android : les versions de production peuvent être compilées sans clé de signature (elles ne sont alors pas signées), et les versions de debug n'en ont plus besoin
+- Site web : nouvelle page de politique de confidentialité
+
 # v1.1.2 (2026-12-09)
 
 - Ajout d'une vérification des mises à jour dans la configuration : quand une nouvelle version est disponible sur GitHub, elle affiche la liste des changements depuis la version installée, avec un bouton pour la télécharger. Sur Android, l'application demande désormais l'accès à internet, uniquement pour cette vérification.

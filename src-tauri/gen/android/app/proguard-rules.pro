@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Called by the frontend through window.PosSumInstallSource (see MainActivity.kt).
+-keep class com.orbitale.pos_sum.InstallSource { public *; }

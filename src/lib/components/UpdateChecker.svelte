@@ -3,13 +3,23 @@
 	import { isTauri } from '@tauri-apps/api/core';
 	import { t, locale } from '#lib/i18n/index.ts';
 	import {
+		androidInstaller,
 		checkForUpdate,
+		downloadSource,
 		inlineMarkdownToHtml,
+		PLAY_STORE_URL,
 		WEBSITE_URL,
 		type UpdateCheckResult
 	} from '#lib/updates/index.ts';
 
-	let { currentVersion }: { currentVersion: string } = $props();
+	let { currentVersion, os = '' }: { currentVersion: string; os?: string } = $props();
+
+	const source = $derived(downloadSource(os, androidInstaller()));
+
+	const downloadLabels = {
+		website: 'updates.download',
+		playStore: 'updates.downloadPlayStore'
+	} as const;
 
 	let result = $state<UpdateCheckResult | null>(null);
 	let isChecking = $state(false);
@@ -30,7 +40,12 @@
 	}
 
 	async function openDownloadPage() {
-		const url = $locale === 'en' ? `${WEBSITE_URL}/` : `${WEBSITE_URL}/${$locale}/`;
+		const url =
+			source === 'playStore'
+				? PLAY_STORE_URL
+				: $locale === 'en'
+					? `${WEBSITE_URL}/`
+					: `${WEBSITE_URL}/${$locale}/`;
 		if (isTauri()) {
 			const { openUrl } = await import('@tauri-apps/plugin-opener');
 			await openUrl(url);
@@ -71,7 +86,7 @@
 				</ul>
 			{/each}
 			<button class="btn btn-primary btn-sm fw-semibold me-1" onclick={openDownloadPage}>
-				{$t('updates.download')}
+				{$t(downloadLabels[source])}
 			</button>
 		{/if}
 		<button class="btn btn-outline-primary btn-sm py-0 mt-1 fw-semibold" onclick={check}>

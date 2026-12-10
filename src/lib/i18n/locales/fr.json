@@ -290,6 +290,7 @@
 		"available": "Une nouvelle version est disponible : {version}",
 		"error": "Impossible de vérifier si une nouvelle version existe : {error}",
 		"download": "Ouvrir le site pour télécharger la nouvelle version",
+		"downloadPlayStore": "Ouvrir le Google Play Store pour mettre à jour",
 		"checkAgain": "Vérifier à nouveau"
 	}
 }

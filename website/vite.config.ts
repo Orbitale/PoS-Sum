@@ -51,7 +51,8 @@ const en = {
 	...common,
 	navbar: [
 		{ title: 'Download', to: '/download/' },
-		{ title: 'Changelog', to: '/changelog/' }
+		{ title: 'Changelog', to: '/changelog/' },
+		{ title: 'Privacy', to: '/privacy/' }
 	]
 };
 
@@ -59,7 +60,8 @@ const fr = {
 	...common,
 	navbar: [
 		{ title: 'Télécharger', to: '/download/' },
-		{ title: 'Journal des modifications', to: '/changelog/' }
+		{ title: 'Journal des modifications', to: '/changelog/' },
+		{ title: 'Confidentialité', to: '/privacy/' }
 	],
 	i18n: {
 		navbarMenu: 'Menu',

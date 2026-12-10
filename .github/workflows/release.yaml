@@ -98,7 +98,7 @@ jobs:
         if: matrix.name == 'android'
         with: { distribution: zulu, java-version: '21' }
 
-      - name: Build (Android, signed APK)
+      - name: Build (Android, signed APK/AAB)
         if: matrix.name == 'android'
         run: |
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
@@ -108,9 +108,10 @@ jobs:
           base64 -d <<< "${{ secrets.ANDROID_KEY_BASE64 }}" > "$RUNNER_TEMP/keystore.jks"
           echo "storeFile=$RUNNER_TEMP/keystore.jks" >> keystore.properties
           cd -
-          pnpm tauri android build --apk
+          pnpm tauri android build --apk --aab
           mkdir -p out
           cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk out/PoS-Sum_android.apk
+          cp src-tauri/gen/android/app/build/outputs/bundle/universalRelease/app-universal-release.aab out/PoS-Sum_android.aab
 
       # Lets anyone check that a file was built by this workflow, from this repository:
       #   gh attestation verify <file> --repo Orbitale/PoS-Sum

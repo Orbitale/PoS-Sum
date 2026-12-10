@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
 	changelogEntriesBetween,
 	checkForUpdate,
+	androidInstaller,
 	compareVersions,
+	downloadSource,
 	inlineMarkdownToHtml,
 	parseChangelog,
 	parseVersion
@@ -141,5 +143,52 @@ describe('checkForUpdate', () => {
 			status: 'error',
 			error: 'GitHub API: HTTP 403'
 		});
+	});
+});
+
+describe('downloadSource', () => {
+	it('sends desktop users to the website', () => {
+		expect(downloadSource('linux', null)).toBe('website');
+		expect(downloadSource('windows', 'com.android.vending')).toBe('website');
+		expect(downloadSource('browser', null)).toBe('website');
+	});
+
+	it('sends Android users who installed the APK manually to the website', () => {
+		expect(downloadSource('android', null)).toBe('website');
+		expect(downloadSource('android', 'com.google.android.packageinstaller')).toBe('website');
+	});
+
+	it('sends Android users who installed the app from Google Play to the Play Store', () => {
+		expect(downloadSource('android', 'com.android.vending')).toBe('playStore');
+	});
+});
+
+describe('androidInstaller', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it('is null outside of the Android app', () => {
+		expect(androidInstaller()).toBeNull();
+		vi.stubGlobal('window', {});
+		expect(androidInstaller()).toBeNull();
+	});
+
+	it('reads the installer given by the Android app', () => {
+		vi.stubGlobal('window', { PosSumInstallSource: { installer: () => 'com.android.vending' } });
+		expect(androidInstaller()).toBe('com.android.vending');
+	});
+
+	it('is null when the installer is unknown, or cannot be read', () => {
+		vi.stubGlobal('window', { PosSumInstallSource: { installer: () => '' } });
+		expect(androidInstaller()).toBeNull();
+		vi.stubGlobal('window', {
+			PosSumInstallSource: {
+				installer: () => {
+					throw new Error('nope');
+				}
+			}
+		});
+		expect(androidInstaller()).toBeNull();
 	});
 });

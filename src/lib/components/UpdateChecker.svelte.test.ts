@@ -93,4 +93,72 @@ describe('UpdateChecker', () => {
 
 		expect(await screen.findByText("L'application est à jour.")).toBeInTheDocument();
 	});
+	it('opens the website to download a new version on desktop', async () => {
+		vi.mocked(checkForUpdate).mockResolvedValue({
+			status: 'available',
+			latestVersion: 'v1.2.0',
+			releaseUrl: 'https://example.com',
+			entries: []
+		});
+		const open = vi.spyOn(window, 'open').mockReturnValue(null);
+		render(UpdateChecker, { props: { currentVersion: 'v1.0.0', os: 'linux' } });
+
+		(
+			await screen.findByRole('button', {
+				name: 'Ouvrir le site pour télécharger la nouvelle version'
+			})
+		).click();
+		await vi.waitFor(() =>
+			expect(open).toHaveBeenCalledWith('https://pos-sum.app/fr/', '_blank', 'noopener')
+		);
+		open.mockRestore();
+	});
+
+	it('opens the website on Android when the APK was installed manually', async () => {
+		vi.mocked(checkForUpdate).mockResolvedValue({
+			status: 'available',
+			latestVersion: 'v1.2.0',
+			releaseUrl: 'https://example.com',
+			entries: []
+		});
+		window.PosSumInstallSource = { installer: () => '' };
+		const open = vi.spyOn(window, 'open').mockReturnValue(null);
+		render(UpdateChecker, { props: { currentVersion: 'v1.0.0', os: 'android' } });
+
+		(
+			await screen.findByRole('button', {
+				name: 'Ouvrir le site pour télécharger la nouvelle version'
+			})
+		).click();
+		await vi.waitFor(() =>
+			expect(open).toHaveBeenCalledWith('https://pos-sum.app/fr/', '_blank', 'noopener')
+		);
+		open.mockRestore();
+		delete window.PosSumInstallSource;
+	});
+
+	it('opens the Play Store on Android when installed from it, the only update source it allows', async () => {
+		vi.mocked(checkForUpdate).mockResolvedValue({
+			status: 'available',
+			latestVersion: 'v1.2.0',
+			releaseUrl: 'https://example.com',
+			entries: []
+		});
+		window.PosSumInstallSource = { installer: () => 'com.android.vending' };
+		const open = vi.spyOn(window, 'open').mockReturnValue(null);
+		render(UpdateChecker, { props: { currentVersion: 'v1.0.0', os: 'android' } });
+
+		(
+			await screen.findByRole('button', { name: 'Ouvrir le Google Play Store pour mettre à jour' })
+		).click();
+		await vi.waitFor(() =>
+			expect(open).toHaveBeenCalledWith(
+				'https://play.google.com/store/apps/details?id=com.orbitale.pos_sum',
+				'_blank',
+				'noopener'
+			)
+		);
+		open.mockRestore();
+		delete window.PosSumInstallSource;
+	});
 });

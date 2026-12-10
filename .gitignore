@@ -9,7 +9,6 @@ node_modules
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 release-name
-.localdev/keystore.properties
 /website/dist
 /website/.svelte-kit
 /website/.sveltepress

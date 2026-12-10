@@ -363,7 +363,7 @@
 						{/if}
 					{/if}
 					{#if appVersion}
-						<UpdateChecker currentVersion={appVersion.version} />
+						<UpdateChecker currentVersion={appVersion.version} os={appVersion.os} />
 					{/if}
 				</div>
 			</div>

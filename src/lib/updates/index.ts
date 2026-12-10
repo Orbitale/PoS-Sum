@@ -1,5 +1,35 @@
 export const GITHUB_REPOSITORY = 'Orbitale/PoS-Sum';
 export const WEBSITE_URL = 'https://pos-sum.app';
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.orbitale.pos_sum';
+/** Package name of the Google Play Store app, as reported by Android for the apps it installs. */
+export const PLAY_STORE_INSTALLER = 'com.android.vending';
+
+export type DownloadSource = 'website' | 'playStore';
+
+declare global {
+	interface Window {
+		/** Only exists in the Android app, see src-tauri/gen/android/.../MainActivity.kt */
+		PosSumInstallSource?: { installer(): string };
+	}
+}
+
+/** Package name of the app that installed PoS-Sum on Android, or null when unknown or installed manually. */
+export function androidInstaller(): string | null {
+	try {
+		return globalThis.window?.PosSumInstallSource?.installer() || null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Where to send the user to download a new version.
+ * Google Play forbids an app it installed to be updated from anywhere else, so that case goes to the Play Store.
+ * Everything else (desktop, or an APK installed manually on Android) goes to the website.
+ */
+export function downloadSource(os: string, installer: string | null): DownloadSource {
+	return os === 'android' && installer === PLAY_STORE_INSTALLER ? 'playStore' : 'website';
+}
 
 const LATEST_RELEASE_URL = `https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/latest`;
 

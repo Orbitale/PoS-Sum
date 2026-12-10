@@ -289,6 +289,7 @@
 		"available": "A new version is available: {version}",
 		"error": "Unable to check whether a new version exists: {error}",
 		"download": "Open the website to download the new version",
+		"downloadPlayStore": "Open the Google Play Store to update",
 		"checkAgain": "Check again"
 	}
 }

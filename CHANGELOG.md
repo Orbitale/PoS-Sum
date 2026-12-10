@@ -1,3 +1,13 @@
+# Upcoming version...
+
+- Android: the app is ready to be published on Google Play. Release builds now also produce an Android App Bundle (`.aab`), required by Google Play
+- Update check: the download button now opens the Google Play Store when the app was installed from it, and the website otherwise
+- Android: the app is now named "PoS-Sum" on the home screen (instead of "pos_sum")
+- No longer supports Android TV
+- Android: disable debugger tools inspection in release builds (still available when activating debug mode during development)
+- Android: release builds can be made without a signing key (left unsigned), and debug builds no longer require one
+- Website: new privacy policy page
+
 # v1.1.2
 
 - Add an update check in the configuration: when a new version is available on GitHub, it lists the changes since the installed version, with a button to download it. On Android, the app now requests internet access, only for this check
