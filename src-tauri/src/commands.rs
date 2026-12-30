@@ -367,6 +367,10 @@ pub(crate) fn create_order_inner(
         .map_err(|e| format!("Insert order item error: {e}"))?;
     }
 
+    if let Some(pending_id) = &payload.pending_order_id {
+        delete_pending_order_rows(&tx, pending_id)?;
+    }
+
     tx.commit()
         .map_err(|e| format!("Transaction commit error: {e}"))?;
 
@@ -389,7 +393,7 @@ pub(crate) fn list_orders_inner(db: &DbState) -> Result<Vec<OrderWithItems>, Str
 
     let mut order_stmt = conn
         .prepare(
-            "SELECT id, created_at, total, vat_total, payment_method, weight, customer_details FROM orders ORDER BY created_at DESC",
+            "SELECT id, created_at, total, vat_total, payment_method, weight, customer_details FROM orders WHERE status = 'completed' ORDER BY created_at DESC",
         )
         .map_err(|e| format!("Query error: {e}"))?;
 
@@ -421,6 +425,7 @@ pub(crate) fn list_orders_inner(db: &DbState) -> Result<Vec<OrderWithItems>, Str
         .prepare(
             "SELECT id, order_id, product_id, product_name, unit_price, quantity, total, comment, vat
              FROM order_items
+             WHERE order_id IN (SELECT id FROM orders WHERE status = 'completed')
              ORDER BY order_id",
         )
         .map_err(|e| format!("Query error: {e}"))?;
@@ -463,6 +468,195 @@ pub(crate) fn list_orders_inner(db: &DbState) -> Result<Vec<OrderWithItems>, Str
     Ok(result)
 }
 
+fn delete_pending_order_rows(conn: &Connection, order_id: &str) -> Result<(), String> {
+    conn.execute(
+        "DELETE FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE id = ?1 AND status = 'pending')",
+        params![order_id],
+    )
+    .map_err(|e| format!("Delete pending order error: {e}"))?;
+    conn.execute(
+        "DELETE FROM orders WHERE id = ?1 AND status = 'pending'",
+        params![order_id],
+    )
+    .map_err(|e| format!("Delete pending order error: {e}"))?;
+    Ok(())
+}
+
+pub(crate) fn list_pending_orders_inner(db: &DbState) -> Result<Vec<PendingOrder>, String> {
+    let conn = db.conn.lock().map_err(|e| format!("DB lock error: {e}"))?;
+
+    let mut order_stmt = conn
+        .prepare(
+            "SELECT id, created_at, weight FROM orders WHERE status = 'pending' ORDER BY created_at, rowid",
+        )
+        .map_err(|e| format!("Query error: {e}"))?;
+    let mut orders: Vec<PendingOrder> = order_stmt
+        .query_map([], |row| {
+            Ok(PendingOrder {
+                id: row.get(0)?,
+                created_at: row.get(1)?,
+                weight: row.get(2)?,
+                items: Vec::new(),
+            })
+        })
+        .map_err(|e| format!("Query error: {e}"))?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| format!("Row mapping error: {e}"))?;
+
+    let mut item_stmt = conn
+        .prepare(
+            "SELECT order_id, product_id, product_name, category_id, fixed_price, unit_price, quantity, comment, vat
+             FROM order_items
+             WHERE order_id IN (SELECT id FROM orders WHERE status = 'pending')
+             ORDER BY rowid",
+        )
+        .map_err(|e| format!("Query error: {e}"))?;
+    let items: Vec<(String, PendingOrderItem)> = item_stmt
+        .query_map([], |row| {
+            Ok((
+                row.get(0)?,
+                PendingOrderItem {
+                    product_id: row.get(1)?,
+                    product_name: row.get(2)?,
+                    category_id: row.get(3)?,
+                    fixed_price: row.get::<_, i64>(4)? != 0,
+                    unit_price: row.get(5)?,
+                    quantity: row.get(6)?,
+                    comment: row.get(7)?,
+                    vat: row.get(8)?,
+                },
+            ))
+        })
+        .map_err(|e| format!("Query error: {e}"))?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| format!("Row mapping error: {e}"))?;
+
+    for (order_id, item) in items {
+        if let Some(order) = orders.iter_mut().find(|order| order.id == order_id) {
+            order.items.push(item);
+        }
+    }
+
+    Ok(orders)
+}
+
+/// Creates the pending order, or replaces its lines and weight when it already exists.
+pub(crate) fn save_pending_order_inner(
+    db: &DbState,
+    payload: SavePendingOrderPayload,
+) -> Result<PendingOrder, String> {
+    if payload.id.trim().is_empty() {
+        return Err("A pending order needs an id".to_string());
+    }
+    if let Some(weight) = payload.weight {
+        if !weight.is_finite() || weight < 0.0 {
+            return Err("Weight must be a non-negative finite number".to_string());
+        }
+    }
+    let mut items = Vec::with_capacity(payload.items.len());
+    for item in payload.items {
+        if item.quantity <= 0 {
+            return Err(format!(
+                "Invalid quantity {} for product {}",
+                item.quantity, item.product_id
+            ));
+        }
+        let vat = normalize_vat(item.vat)?;
+        items.push(PendingOrderItem { vat, ..item });
+    }
+    let total: i64 = items
+        .iter()
+        .map(|item| item.unit_price * item.quantity)
+        .sum();
+
+    let mut conn = db.conn.lock().map_err(|e| format!("DB lock error: {e}"))?;
+    let tx = conn
+        .transaction()
+        .map_err(|e| format!("Transaction begin error: {e}"))?;
+
+    let existing: Option<(String, String)> = tx
+        .query_row(
+            "SELECT status, created_at FROM orders WHERE id = ?1",
+            params![payload.id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .map(Some)
+        .or_else(|e| match e {
+            rusqlite::Error::QueryReturnedNoRows => Ok(None),
+            e => Err(format!("Query error: {e}")),
+        })?;
+
+    let created_at = match existing {
+        Some((status, _)) if status != "pending" => {
+            return Err(format!("Order already checked out: {}", payload.id));
+        }
+        Some((_, created_at)) => {
+            tx.execute(
+                "UPDATE orders SET total = ?1, weight = ?2 WHERE id = ?3",
+                params![total, payload.weight, payload.id],
+            )
+            .map_err(|e| format!("Update pending order error: {e}"))?;
+            tx.execute(
+                "DELETE FROM order_items WHERE order_id = ?1",
+                params![payload.id],
+            )
+            .map_err(|e| format!("Update pending order error: {e}"))?;
+            created_at
+        }
+        None => {
+            let created_at = chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string();
+            tx.execute(
+                "INSERT INTO orders (id, created_at, total, weight, status) VALUES (?1, ?2, ?3, ?4, 'pending')",
+                params![payload.id, created_at, total, payload.weight],
+            )
+            .map_err(|e| format!("Insert pending order error: {e}"))?;
+            created_at
+        }
+    };
+
+    for item in &items {
+        tx.execute(
+            "INSERT INTO order_items (id, order_id, product_id, product_name, category_id, fixed_price, unit_price, quantity, total, comment, vat)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+            params![
+                Uuid::new_v4().to_string(),
+                payload.id,
+                item.product_id,
+                item.product_name,
+                item.category_id,
+                item.fixed_price as i64,
+                item.unit_price,
+                item.quantity,
+                item.unit_price * item.quantity,
+                item.comment,
+                item.vat
+            ],
+        )
+        .map_err(|e| format!("Insert pending order item error: {e}"))?;
+    }
+
+    tx.commit()
+        .map_err(|e| format!("Transaction commit error: {e}"))?;
+
+    Ok(PendingOrder {
+        id: payload.id,
+        created_at,
+        weight: payload.weight,
+        items,
+    })
+}
+
+/// Removes a pending order; does nothing when there is none with this id.
+pub(crate) fn delete_pending_order_inner(db: &DbState, order_id: String) -> Result<(), String> {
+    let mut conn = db.conn.lock().map_err(|e| format!("DB lock error: {e}"))?;
+    let tx = conn
+        .transaction()
+        .map_err(|e| format!("Transaction begin error: {e}"))?;
+    delete_pending_order_rows(&tx, &order_id)?;
+    tx.commit()
+        .map_err(|e| format!("Transaction commit error: {e}"))
+}
+
 pub(crate) fn update_order_inner(
     db: &DbState,
     payload: UpdateOrderPayload,
@@ -477,7 +671,7 @@ pub(crate) fn update_order_inner(
         let conn = db.conn.lock().map_err(|e| format!("DB lock error: {e}"))?;
         let rows = conn
             .execute(
-                "UPDATE orders SET weight = ?1, customer_details = ?2 WHERE id = ?3",
+                "UPDATE orders SET weight = ?1, customer_details = ?2 WHERE id = ?3 AND status = 'completed'",
                 params![payload.weight, payload.customer_details, payload.id,],
             )
             .map_err(|e| format!("Update order error: {e}"))?;
@@ -498,7 +692,7 @@ pub(crate) fn get_dashboard_summary_inner(db: &DbState) -> Result<DashboardSumma
 
     let (total_revenue, total_transactions): (i64, i64) = conn
         .query_row(
-            "SELECT COALESCE(SUM(total), 0), COUNT(*) FROM orders",
+            "SELECT COALESCE(SUM(total), 0), COUNT(*) FROM orders WHERE status = 'completed'",
             [],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )
@@ -510,6 +704,7 @@ pub(crate) fn get_dashboard_summary_inner(db: &DbState) -> Result<DashboardSumma
                     SUM(quantity) AS total_qty,
                     SUM(total) AS total_rev
              FROM order_items
+             WHERE order_id IN (SELECT id FROM orders WHERE status = 'completed')
              GROUP BY product_id
              ORDER BY total_rev DESC",
         )
@@ -534,6 +729,7 @@ pub(crate) fn get_dashboard_summary_inner(db: &DbState) -> Result<DashboardSumma
                     SUM(total) AS total_rev,
                     COUNT(*) AS tx_count
              FROM orders
+             WHERE status = 'completed'
              GROUP BY payment_method
              ORDER BY payment_method",
         )
@@ -960,6 +1156,24 @@ pub fn open_database_directory(app: AppHandle, state: State<'_, DbState>) -> Res
 }
 
 #[tauri::command]
+pub fn list_pending_orders(state: State<'_, DbState>) -> Result<Vec<PendingOrder>, String> {
+    list_pending_orders_inner(&state)
+}
+
+#[tauri::command]
+pub fn save_pending_order(
+    state: State<'_, DbState>,
+    payload: SavePendingOrderPayload,
+) -> Result<PendingOrder, String> {
+    save_pending_order_inner(&state, payload)
+}
+
+#[tauri::command]
+pub fn delete_pending_order(state: State<'_, DbState>, order_id: String) -> Result<(), String> {
+    delete_pending_order_inner(&state, order_id)
+}
+
+#[tauri::command]
 pub fn get_app_version() -> AppVersion {
     AppVersion {
         version: env!("APP_VERSION").to_string(),
@@ -1198,6 +1412,7 @@ mod tests {
                 payment_method: PaymentMethod::Cash,
                 weight: None,
                 customer_details: String::new(),
+                pending_order_id: None,
             },
         )
         .unwrap();
@@ -1236,6 +1451,7 @@ mod tests {
                 payment_method: PaymentMethod::Cash,
                 weight: None,
                 customer_details: String::new(),
+                pending_order_id: None,
             },
         )
         .unwrap();
@@ -1264,6 +1480,7 @@ mod tests {
                 payment_method: PaymentMethod::Card,
                 weight: None,
                 customer_details: String::new(),
+                pending_order_id: None,
             },
         )
         .unwrap();
@@ -1296,6 +1513,7 @@ mod tests {
                 payment_method: PaymentMethod::Card,
                 weight: None,
                 customer_details: "Alice\nLyon".to_string(),
+                pending_order_id: None,
             },
         )
         .unwrap();
@@ -1325,6 +1543,7 @@ mod tests {
                 payment_method: PaymentMethod::Cash,
                 weight: None,
                 customer_details: "Alice".to_string(),
+                pending_order_id: None,
             },
         )
         .unwrap();
@@ -1363,6 +1582,7 @@ mod tests {
                 payment_method: PaymentMethod::Card,
                 weight: Some(1.25),
                 customer_details: String::new(),
+                pending_order_id: None,
             },
         )
         .unwrap();
@@ -1391,6 +1611,7 @@ mod tests {
                 payment_method: PaymentMethod::Cash,
                 weight: Some(-0.5),
                 customer_details: String::new(),
+                pending_order_id: None,
             },
         );
         assert!(result.is_err());
@@ -1407,6 +1628,7 @@ mod tests {
                 payment_method: PaymentMethod::Card,
                 weight: None,
                 customer_details: String::new(),
+                pending_order_id: None,
             },
         );
         assert!(result.is_err());
@@ -1433,6 +1655,7 @@ mod tests {
                 payment_method: PaymentMethod::Cash,
                 weight: None,
                 customer_details: String::new(),
+                pending_order_id: None,
             },
         )
         .unwrap();
@@ -1461,6 +1684,7 @@ mod tests {
                 payment_method: PaymentMethod::Card,
                 weight: Some(2.5),
                 customer_details: String::new(),
+                pending_order_id: None,
             },
         )
         .unwrap();
@@ -1515,6 +1739,7 @@ mod tests {
                 payment_method: PaymentMethod::Cash,
                 weight: None,
                 customer_details: String::new(),
+                pending_order_id: None,
             },
         )
         .unwrap();
@@ -1909,5 +2134,192 @@ mod tests {
         restore_database_save_inner(&db, file_name).unwrap();
 
         assert_eq!(product_names(&db), ["Cola"]);
+    }
+
+    fn pending_item(product_id: &str, unit_price: i64, quantity: i64) -> PendingOrderItem {
+        PendingOrderItem {
+            product_id: product_id.to_string(),
+            product_name: format!("Product {product_id}"),
+            category_id: "snack".to_string(),
+            fixed_price: false,
+            unit_price,
+            quantity,
+            comment: "no sugar".to_string(),
+            vat: 5.5,
+        }
+    }
+
+    fn save_pending(db: &DbState, id: &str, items: Vec<PendingOrderItem>) -> PendingOrder {
+        save_pending_order_inner(
+            db,
+            SavePendingOrderPayload {
+                id: id.to_string(),
+                items,
+                weight: Some(1.5),
+            },
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn pending_orders_are_saved_and_listed_with_their_lines() {
+        let db = init_db_in_memory();
+        save_pending(
+            &db,
+            "first",
+            vec![pending_item("a", 120, 2), pending_item("b", 50, 1)],
+        );
+        save_pending(&db, "second", vec![]);
+
+        let pending = list_pending_orders_inner(&db).unwrap();
+        assert_eq!(pending.len(), 2);
+        assert_eq!(pending[0].id, "first");
+        assert_eq!(pending[0].weight, Some(1.5));
+        assert_eq!(
+            pending[0].items,
+            vec![pending_item("a", 120, 2), pending_item("b", 50, 1)]
+        );
+        assert_eq!(pending[1].id, "second");
+        assert!(pending[1].items.is_empty());
+    }
+
+    #[test]
+    fn saving_a_pending_order_again_replaces_its_lines_and_keeps_its_date() {
+        let db = init_db_in_memory();
+        let first = save_pending(&db, "order", vec![pending_item("a", 120, 2)]);
+        let second = save_pending(&db, "order", vec![pending_item("b", 300, 1)]);
+
+        assert_eq!(second.created_at, first.created_at);
+        let pending = list_pending_orders_inner(&db).unwrap();
+        assert_eq!(pending.len(), 1);
+        assert_eq!(pending[0].items, vec![pending_item("b", 300, 1)]);
+    }
+
+    #[test]
+    fn pending_orders_are_not_sales() {
+        let db = init_db_in_memory();
+        save_pending(&db, "order", vec![pending_item("a", 120, 2)]);
+
+        assert!(list_orders_inner(&db).unwrap().is_empty());
+        let summary = get_dashboard_summary_inner(&db).unwrap();
+        assert_eq!(summary.total_revenue, 0);
+        assert_eq!(summary.total_transactions, 0);
+        assert!(summary.per_product.is_empty());
+        assert!(summary.per_payment_method.is_empty());
+
+        let update = update_order_inner(
+            &db,
+            UpdateOrderPayload {
+                id: "order".to_string(),
+                weight: None,
+                customer_details: String::new(),
+            },
+        );
+        assert_eq!(update.unwrap_err(), "Order not found: order");
+    }
+
+    #[test]
+    fn checking_out_a_pending_order_removes_it() {
+        let db = init_db_in_memory();
+        save_pending(&db, "order", vec![pending_item("a", 120, 2)]);
+        save_pending(&db, "other", vec![pending_item("b", 50, 1)]);
+
+        let order = create_order_inner(
+            &db,
+            CreateOrderPayload {
+                items: vec![CreateOrderItemPayload {
+                    product_id: "a".to_string(),
+                    product_name: "Product a".to_string(),
+                    unit_price: 120,
+                    quantity: 2,
+                    comment: String::new(),
+                    vat: 0.0,
+                }],
+                payment_method: PaymentMethod::Card,
+                weight: None,
+                customer_details: String::new(),
+                pending_order_id: Some("order".to_string()),
+            },
+        )
+        .unwrap();
+
+        let pending = list_pending_orders_inner(&db).unwrap();
+        assert_eq!(pending.len(), 1);
+        assert_eq!(pending[0].id, "other");
+        let orders = list_orders_inner(&db).unwrap();
+        assert_eq!(orders.len(), 1);
+        assert_eq!(orders[0].order.id, order.order.id);
+        assert_eq!(orders[0].items.len(), 1);
+    }
+
+    #[test]
+    fn deleting_a_pending_order_never_touches_sales() {
+        let db = init_db_in_memory();
+        let sale = create_order_inner(
+            &db,
+            CreateOrderPayload {
+                items: vec![CreateOrderItemPayload {
+                    product_id: "a".to_string(),
+                    product_name: "Product a".to_string(),
+                    unit_price: 120,
+                    quantity: 1,
+                    comment: String::new(),
+                    vat: 0.0,
+                }],
+                payment_method: PaymentMethod::Cash,
+                weight: None,
+                customer_details: String::new(),
+                pending_order_id: None,
+            },
+        )
+        .unwrap();
+        save_pending(&db, "order", vec![pending_item("a", 120, 2)]);
+
+        delete_pending_order_inner(&db, "order".to_string()).unwrap();
+        delete_pending_order_inner(&db, sale.order.id.clone()).unwrap();
+        delete_pending_order_inner(&db, "missing".to_string()).unwrap();
+
+        assert!(list_pending_orders_inner(&db).unwrap().is_empty());
+        let orders = list_orders_inner(&db).unwrap();
+        assert_eq!(orders.len(), 1);
+        assert_eq!(orders[0].items.len(), 1);
+
+        let overwrite = save_pending_order_inner(
+            &db,
+            SavePendingOrderPayload {
+                id: sale.order.id.clone(),
+                items: vec![],
+                weight: None,
+            },
+        );
+        assert_eq!(
+            overwrite.unwrap_err(),
+            format!("Order already checked out: {}", sale.order.id)
+        );
+    }
+
+    #[test]
+    fn save_pending_order_validates_its_lines() {
+        let db = init_db_in_memory();
+        let payload = |items, weight| SavePendingOrderPayload {
+            id: "order".to_string(),
+            items,
+            weight,
+        };
+        assert_eq!(
+            save_pending_order_inner(&db, payload(vec![pending_item("a", 120, 0)], None))
+                .unwrap_err(),
+            "Invalid quantity 0 for product a"
+        );
+        assert_eq!(
+            save_pending_order_inner(&db, payload(vec![], Some(-1.0))).unwrap_err(),
+            "Weight must be a non-negative finite number"
+        );
+        let mut bad_vat = pending_item("a", 120, 1);
+        bad_vat.vat = 101.0;
+        assert!(save_pending_order_inner(&db, payload(vec![bad_vat], None))
+            .unwrap_err()
+            .starts_with("VAT must be between 0 and 100"));
+        assert!(list_pending_orders_inner(&db).unwrap().is_empty());
     }
 }

@@ -1,5 +1,7 @@
 # À venir...
 
+- Point de vente : la commande en cours est désormais enregistrée au fur et à mesure, et elle est conservée quand vous changez de page ou redémarrez l'application
+- Point de vente : plusieurs commandes peuvent être en attente en même temps : "Nouvelle commande" en commence une autre en gardant celle en cours, et des onglets au-dessus de la commande en cours permettent de passer de l'une à l'autre. "Effacer" ferme la commande, et l'encaissement la retire des onglets
 - Sécurité : l'application applique désormais une politique de sécurité du contenu (CSP) stricte : elle n'exécute que son propre code, et ne contacte que GitHub, pour la vérification des mises à jour
 - Exports CSV : une cellule qu'un tableur exécuterait comme une formule (commençant par `=`, `+`, `-` ou `@`) est désormais précédée de `'`, pour qu'ouvrir un export ne puisse plus exécuter une formule cachée dans un nom de produit
 - Sauvegardes : une sauvegarde n'est désormais restaurée que si sa structure est exactement celle d'une base PoS-Sum, pour qu'un fichier reçu de quelqu'un d'autre ne puisse pas contenir de déclencheurs qui modifieraient les ventes suivantes
@@ -11,7 +13,7 @@
 
 - Android : l'application est prête à être publiée sur Google Play. Les versions de production produisent désormais aussi un Android App Bundle (`.aab`), exigé par Google Play
 - Vérification des mises à jour : le bouton de téléchargement ouvre désormais le Google Play Store quand l'application a été installée depuis celui-ci, et le site web sinon
-- Android : l'application s'appelle désormais « PoS-Sum » sur l'écran d'accueil (au lieu de « pos_sum »)
+- Android : l'application s'appelle désormais "PoS-Sum" sur l'écran d'accueil (au lieu de "pos_sum")
 - Ne prend plus en charge Android TV
 - Android : désactivation de l'inspection avec les outils de debug dans les versions de production (toujours disponible en activant le mode debug pendant le développement)
 - Android : les versions de production peuvent être compilées sans clé de signature (elles ne sont alors pas signées), et les versions de debug n'en ont plus besoin

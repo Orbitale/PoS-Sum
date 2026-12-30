@@ -155,6 +155,42 @@ pub struct CreateOrderPayload {
     pub weight: Option<f64>,
     #[serde(default)]
     pub customer_details: String,
+    /// The pending order being checked out: it is removed in the same transaction.
+    #[serde(default)]
+    pub pending_order_id: Option<String>,
+}
+
+/// A line of a pending order, with what the sales screen needs to rebuild it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PendingOrderItem {
+    pub product_id: String,
+    pub product_name: String,
+    pub category_id: String,
+    pub fixed_price: bool,
+    pub unit_price: i64,
+    pub quantity: i64,
+    #[serde(default)]
+    pub comment: String,
+    #[serde(default)]
+    pub vat: f64,
+}
+
+/// An order being taken on the sales screen: not a sale until it is checked out.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PendingOrder {
+    pub id: String,
+    /// ISO-8601, UTC: when the pending order was first saved.
+    pub created_at: String,
+    pub weight: Option<f64>,
+    pub items: Vec<PendingOrderItem>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct SavePendingOrderPayload {
+    pub id: String,
+    pub items: Vec<PendingOrderItem>,
+    #[serde(default)]
+    pub weight: Option<f64>,
 }
 
 #[derive(Debug, Deserialize)]

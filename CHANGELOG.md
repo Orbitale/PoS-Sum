@@ -1,5 +1,7 @@
 # Upcoming...
 
+- Point of sale: the current order is now saved as you go, so it is kept when you change page or restart the app
+- Point of sale: several orders can be pending at the same time: "New order" starts another order and keeps the current one, and tabs above the current order switch between them. "Clear" closes the order, and checkout removes it from the tabs
 - Security: the app now enforces a strict Content Security Policy: it only runs its own code, and only contacts GitHub, for the update check
 - CSV exports: a cell that a spreadsheet would run as a formula (starting with `=`, `+`, `-` or `@`) is now prefixed with `'`, so opening an export can no longer run a formula hidden in a product name
 - Saves: a save is now restored only if its structure is exactly the one of a PoS-Sum database, so a file received from someone else cannot carry triggers that would change the next sales

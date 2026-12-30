@@ -41,6 +41,15 @@ export class Args {
 		);
 	}
 
+	optionalString(key: string): string | null {
+		return this.read<string | null>(
+			key,
+			'a string',
+			(value) => value === null || typeof value === 'string',
+			null
+		);
+	}
+
 	number(key: string, fallback?: number): number {
 		return this.read<number>(
 			key,

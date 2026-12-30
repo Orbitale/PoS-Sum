@@ -18,6 +18,7 @@ pub fn migrations() -> Vec<rusqlite_migration::M<'static>> {
         rusqlite_migration::M::up(include_str!("./migrations/2-add-check-payment.sql")),
         rusqlite_migration::M::up(include_str!("./migrations/3-customer-details.sql")),
         rusqlite_migration::M::up(include_str!("./migrations/4-product-vat.sql")),
+        rusqlite_migration::M::up(include_str!("./migrations/5-pending-orders.sql")),
     ]
 }
 

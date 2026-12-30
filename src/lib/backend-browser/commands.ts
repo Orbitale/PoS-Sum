@@ -12,6 +12,9 @@ import type {
 	OrderItem,
 	OrderWithItems,
 	PaymentMethod,
+	PendingOrder,
+	PendingOrderItem,
+	SavePendingOrderPayload,
 	PaymentMethodBreakdown,
 	Product,
 	ProductSalesSummary,
@@ -207,6 +210,54 @@ export async function deleteCategory(categoryId: string): Promise<void> {
 	});
 }
 
+/**
+ * Orders are stored with a status, like in the Tauri app: pending orders are the ones being taken on
+ * the sales screen, and are not sales. Orders saved before pending orders existed have no status.
+ */
+type StoredOrder =
+	| (OrderWithItems & { status?: 'completed' })
+	| {
+			status: 'pending';
+			id: string;
+			created_at: string;
+			total: number;
+			weight: number | null;
+			items: PendingOrderItem[];
+	  };
+
+function isPending(order: StoredOrder): order is Extract<StoredOrder, { status: 'pending' }> {
+	return order.status === 'pending';
+}
+
+async function completedOrders(): Promise<OrderWithItems[]> {
+	const orders = await getAll<StoredOrder>('orders');
+	return orders.filter((order): order is OrderWithItems => !isPending(order));
+}
+
+function nowUtc(): string {
+	// Without milliseconds, like the dates of the Tauri app: CSV exports show them verbatim.
+	return new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+}
+
+function checkWeight(weight: number | null): number | null {
+	if (weight !== null && (!Number.isFinite(weight) || weight < 0)) {
+		throw new BackendError('Weight must be a non-negative finite number');
+	}
+	return weight;
+}
+
+/** Deletes the pending order `id`, if there is one: a sale with this id is left untouched. */
+async function deletePendingOrderIn(store: IDBObjectStore, id: string): Promise<void> {
+	const key = await promisify(store.index('id').getKey(id));
+	if (key === undefined) {
+		return;
+	}
+	const order = (await promisify(store.get(key))) as StoredOrder;
+	if (isPending(order)) {
+		store.delete(key);
+	}
+}
+
 export async function createOrder(payload: CreateOrderPayload): Promise<OrderWithItems> {
 	if (payload.items.length === 0) {
 		throw new BackendError('Cannot create an order with no items');
@@ -236,7 +287,7 @@ export async function createOrder(payload: CreateOrderPayload): Promise<OrderWit
 	const order: OrderWithItems = {
 		id: orderId,
 		// Without milliseconds, like the dates of the Tauri app: CSV exports show them verbatim.
-		created_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
+		created_at: nowUtc(),
 		total: items.reduce((sum, item) => sum + item.total, 0),
 		vat_total: orderVatCents(items),
 		payment_method: payload.payment_method,
@@ -245,10 +296,71 @@ export async function createOrder(payload: CreateOrderPayload): Promise<OrderWit
 		items
 	};
 
-	await withTransaction(['orders'], 'readwrite', (tx) => {
-		tx.objectStore('orders').add(order);
+	await withTransaction(['orders'], 'readwrite', async (tx) => {
+		const store = tx.objectStore('orders');
+		store.add(order);
+		if (payload.pending_order_id) {
+			await deletePendingOrderIn(store, payload.pending_order_id);
+		}
 	});
 	return order;
+}
+
+export async function listPendingOrders(): Promise<PendingOrder[]> {
+	const orders = await getAll<StoredOrder>('orders');
+	// Orders come in insertion order, which is also the order of their creation dates.
+	return orders.filter(isPending).map(({ id, created_at, weight, items }) => ({
+		id,
+		created_at,
+		weight,
+		items
+	}));
+}
+
+/** Creates the pending order, or replaces its lines and weight when it already exists. */
+export async function savePendingOrder(payload: SavePendingOrderPayload): Promise<PendingOrder> {
+	if (payload.id.trim() === '') {
+		throw new BackendError('A pending order needs an id');
+	}
+	const weight = checkWeight(payload.weight ?? null);
+	const items = payload.items.map((item): PendingOrderItem => {
+		if (item.quantity <= 0) {
+			throw new BackendError(`Invalid quantity ${item.quantity} for product ${item.product_id}`);
+		}
+		return { ...item, vat: vatOrThrow(item.vat) };
+	});
+	const total = items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
+
+	return withTransaction(['orders'], 'readwrite', async (tx) => {
+		const store = tx.objectStore('orders');
+		const key = await promisify(store.index('id').getKey(payload.id));
+		const existing =
+			key === undefined ? undefined : ((await promisify(store.get(key))) as StoredOrder);
+		if (existing && !isPending(existing)) {
+			throw new BackendError(`Order already checked out: ${payload.id}`);
+		}
+		const order: StoredOrder = {
+			status: 'pending',
+			id: payload.id,
+			created_at: existing?.created_at ?? nowUtc(),
+			total,
+			weight,
+			items
+		};
+		if (key === undefined) {
+			store.add(order);
+		} else {
+			store.put(order, key);
+		}
+		return { id: order.id, created_at: order.created_at, weight, items };
+	});
+}
+
+/** Removes a pending order; does nothing when there is none with this id. */
+export async function deletePendingOrder(orderId: string): Promise<void> {
+	await withTransaction(['orders'], 'readwrite', (tx) =>
+		deletePendingOrderIn(tx.objectStore('orders'), orderId)
+	);
 }
 
 export async function updateOrder(payload: UpdateOrderPayload): Promise<OrderWithItems> {
@@ -264,7 +376,10 @@ export async function updateOrder(payload: UpdateOrderPayload): Promise<OrderWit
 		if (key === undefined) {
 			throw new BackendError(`Order not found: ${payload.id}`);
 		}
-		const order = (await promisify(store.get(key))) as OrderWithItems;
+		const order = (await promisify(store.get(key))) as StoredOrder;
+		if (isPending(order)) {
+			throw new BackendError(`Order not found: ${payload.id}`);
+		}
 		const updated: OrderWithItems = {
 			...order,
 			weight,
@@ -276,7 +391,7 @@ export async function updateOrder(payload: UpdateOrderPayload): Promise<OrderWit
 }
 
 export async function listOrders(): Promise<OrderWithItems[]> {
-	const orders = await getAll<OrderWithItems>('orders');
+	const orders = await completedOrders();
 	// Orders come in insertion order: reversing them first puts the latest of a same second first.
 	return orders
 		.reverse()
@@ -290,7 +405,7 @@ export async function listOrders(): Promise<OrderWithItems[]> {
 }
 
 export async function getDashboardSummary(): Promise<DashboardSummary> {
-	const orders = await getAll<OrderWithItems>('orders');
+	const orders = await completedOrders();
 	const perProduct = new Map<string, ProductSalesSummary>();
 	const perPaymentMethod = new Map<PaymentMethod, PaymentMethodBreakdown>();
 

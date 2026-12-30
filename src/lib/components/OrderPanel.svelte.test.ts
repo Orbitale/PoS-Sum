@@ -195,4 +195,65 @@ describe('OrderPanel', () => {
 		await user.click(screen.getByRole('button', { name: /Enregistrer le commentaire/ }));
 		expect(onCommentChange).toHaveBeenCalledWith('a', 'sans sucre');
 	});
+
+	it('lists the pending orders as tabs and switches between them', async () => {
+		const user = userEvent.setup();
+		const onSelectOrder = vi.fn();
+		const coffee = item(product({ id: 'a', name: 'Café', price: 150 }), 2);
+		render(OrderPanel, {
+			props: {
+				items: [coffee],
+				weight: '',
+				...noopHandlers,
+				pendingOrders: [
+					{ id: 'first', items: [coffee], weight: '' },
+					{ id: 'second', items: [], weight: '' }
+				],
+				activeOrderId: 'first',
+				onSelectOrder
+			}
+		});
+
+		const tabs = screen.getAllByRole('tab');
+		expect(tabs.map((tab) => tab.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+			'Commande 1 · 3,00 €',
+			'Commande 2 · 0,00 €'
+		]);
+		expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+		expect(tabs[1]).toHaveAttribute('aria-selected', 'false');
+
+		await user.click(tabs[1]);
+		expect(onSelectOrder).toHaveBeenCalledWith('second');
+	});
+
+	it('starts a new order only when the current one has products', async () => {
+		const user = userEvent.setup();
+		const onNewOrder = vi.fn();
+		const { rerender } = render(OrderPanel, {
+			props: { items: [], weight: '', ...noopHandlers, onNewOrder }
+		});
+		expect(screen.getByRole('button', { name: /Nouvelle commande/ })).toBeDisabled();
+
+		await rerender({ items: [item(product({ id: 'a', name: 'Café', price: 150 }))] });
+		await user.click(screen.getByRole('button', { name: /Nouvelle commande/ }));
+		expect(onNewOrder).toHaveBeenCalledOnce();
+	});
+
+	it('lets an empty order be cleared when other orders are pending, to close it', () => {
+		render(OrderPanel, {
+			props: {
+				items: [],
+				weight: '',
+				...noopHandlers,
+				pendingOrders: [
+					{ id: 'first', items: [], weight: '' },
+					{ id: 'second', items: [], weight: '' }
+				],
+				activeOrderId: 'first'
+			}
+		});
+
+		expect(screen.getByRole('button', { name: 'Effacer' })).toBeEnabled();
+		expect(screen.getByRole('button', { name: 'Encaisser' })).toBeDisabled();
+	});
 });

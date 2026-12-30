@@ -39,7 +39,11 @@
 		"editCommentTitle": "Line comment",
 		"editCommentLabel": "Comment",
 		"confirmComment": "Save comment",
-		"cancel": "Cancel"
+		"cancel": "Cancel",
+		"pendingOrders": "Pending orders",
+		"pendingOrderTab": "Order {number}",
+		"newOrder": "New order",
+		"newOrderHint": "Start another order and keep this one pending"
 	},
 	"checkout": {
 		"title": "Checkout",
@@ -99,7 +103,8 @@
 		"customProductPrice": "Price (EUR)",
 		"customProductCancel": "Cancel",
 		"customProductAdd": "Add to order",
-		"customProductVat": "VAT (%)"
+		"customProductVat": "VAT (%)",
+		"syncError": "Failed to save the current order: {error}"
 	},
 	"products": {
 		"title": "Products",

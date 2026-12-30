@@ -6,6 +6,7 @@ import {
 	createOrder,
 	createProduct,
 	deleteCategory,
+	deletePendingOrder,
 	deleteProduct,
 	getAppVersion,
 	getDashboardSummary,
@@ -14,11 +15,13 @@ import {
 	listConfiguration,
 	listDatabaseSaves,
 	listOrders,
+	listPendingOrders,
 	listProducts,
 	loadDefaultDataset,
 	resetDatabase,
 	resetSales,
 	restoreDatabaseSave,
+	savePendingOrder,
 	toggleProductAvailability,
 	updateCategory,
 	updateConfiguration,
@@ -90,10 +93,30 @@ const commands: Record<string, (args: Args) => Promise<unknown>> = {
 			})),
 			payment_method: payload.oneOf('payment_method', PAYMENT_METHODS),
 			weight: payload.optionalNumber('weight'),
-			customer_details: payload.string('customer_details', '')
+			customer_details: payload.string('customer_details', ''),
+			pending_order_id: payload.optionalString('pending_order_id')
 		});
 	},
 	list_orders: listOrders,
+	list_pending_orders: listPendingOrders,
+	save_pending_order: (args) => {
+		const payload = args.object('payload');
+		return savePendingOrder({
+			id: payload.string('id'),
+			items: payload.list('items').map((item) => ({
+				product_id: item.string('product_id'),
+				product_name: item.string('product_name'),
+				category_id: item.string('category_id'),
+				fixed_price: item.boolean('fixed_price'),
+				unit_price: item.integer('unit_price'),
+				quantity: item.integer('quantity'),
+				comment: item.string('comment', ''),
+				vat: item.number('vat', 0)
+			})),
+			weight: payload.optionalNumber('weight')
+		});
+	},
+	delete_pending_order: (args) => deletePendingOrder(args.string('orderId')),
 	update_order: (args) => {
 		const payload = args.object('payload');
 		return updateOrder({

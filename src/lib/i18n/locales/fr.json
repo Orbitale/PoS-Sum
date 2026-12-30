@@ -39,7 +39,11 @@
 		"editCommentTitle": "Commentaire de ligne",
 		"editCommentLabel": "Commentaire",
 		"confirmComment": "Enregistrer le commentaire",
-		"cancel": "Annuler"
+		"cancel": "Annuler",
+		"pendingOrders": "Commandes en attente",
+		"pendingOrderTab": "Commande {number}",
+		"newOrder": "Nouvelle commande",
+		"newOrderHint": "Commencer une autre commande et garder celle-ci en attente"
 	},
 	"checkout": {
 		"title": "Encaissement",
@@ -99,7 +103,8 @@
 		"customProductPrice": "Prix (EUR)",
 		"customProductCancel": "Annuler",
 		"customProductAdd": "Ajouter à la commande",
-		"customProductVat": "TVA (%)"
+		"customProductVat": "TVA (%)",
+		"syncError": "Échec de l'enregistrement de la commande en cours : {error}"
 	},
 	"products": {
 		"title": "Produits",

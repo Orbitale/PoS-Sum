@@ -9,6 +9,8 @@
 	import { formatVatRate } from '#lib/catalog/index.ts';
 	import PriceEditModal from './PriceEditModal.svelte';
 	import CommentEditModal from './CommentEditModal.svelte';
+	import PendingOrderTabs from './PendingOrderTabs.svelte';
+	import type { PendingCart } from '#lib/cart/index.ts';
 
 	interface Props {
 		items: CartItem[];
@@ -21,6 +23,12 @@
 		onTotalChange: (totalCents: number) => void;
 		onCheckout: () => void;
 		onClear: () => void;
+		/** Every pending order, shown as tabs above the current one. */
+		pendingOrders?: PendingCart[];
+		activeOrderId?: string;
+		onSelectOrder?: (id: string) => void;
+		/** Starts another order, keeping the current one pending. */
+		onNewOrder?: () => void;
 	}
 
 	let {
@@ -33,7 +41,11 @@
 		onCommentChange,
 		onTotalChange,
 		onCheckout,
-		onClear
+		onClear,
+		pendingOrders = [],
+		activeOrderId = '',
+		onSelectOrder = () => {},
+		onNewOrder
 	}: Props = $props();
 
 	let priceEditProductId = $state<string | null>(null);
@@ -43,6 +55,8 @@
 	let total = $derived(cartTotal(items));
 	let minimumTotal = $derived(cartMinimumTotal(items));
 	let isEmpty = $derived(items.length === 0);
+	// An empty order can still be cleared when others are pending: that closes its tab.
+	let canClear = $derived(!isEmpty || pendingOrders.length > 1);
 	let hasOpenPrice = $derived(hasOpenPriceItems(items));
 
 	let priceEditItem = $derived(
@@ -81,7 +95,25 @@
 </script>
 
 <aside class="d-flex flex-column border-start order-panel">
-	<h2 class="m-0 p-3 fs-5 border-bottom">{$t('order.currentOrder')}</h2>
+	{#if pendingOrders.length > 0}
+		<PendingOrderTabs orders={pendingOrders} activeId={activeOrderId} onSelect={onSelectOrder} />
+	{/if}
+	<div class="d-flex align-items-center justify-content-between gap-2 p-3 border-bottom">
+		<h2 class="m-0 fs-5">{$t('order.currentOrder')}</h2>
+		{#if onNewOrder}
+			<button
+				type="button"
+				class="btn btn-sm fw-semibold"
+        class:btn-outline-primary={!isEmpty}
+				disabled={isEmpty}
+				title={$t('order.newOrderHint')}
+				onclick={onNewOrder}
+        style="opacity: {isEmpty ? 0.3 : 1}"
+			>
+				➕ {$t('order.newOrder')}
+			</button>
+		{/if}
+	</div>
 
 	{#if isEmpty}
 		<p class="p-4 text-muted text-center">{$t('order.emptyMessage')}</p>
@@ -220,7 +252,7 @@
 			<button
 				class="btn btn-secondary flex-fill fw-semibold"
 				style="min-height: 48px;"
-				disabled={isEmpty}
+				disabled={!canClear}
 				onclick={onClear}
 			>
 				{$t('order.clear')}

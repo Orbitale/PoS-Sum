@@ -8,6 +8,8 @@ import type {
 	DashboardSummary,
 	OrderWithItems,
 	PaymentMethod,
+	PendingOrder,
+	PendingOrderItem,
 	Product
 } from '#lib/types.ts';
 import { STORE_NAMES, closeDatabase, databaseNames, promisify, withTransaction } from './db.ts';
@@ -389,6 +391,107 @@ describe('orders', () => {
 		expect(first.created_at).toBe('2026-06-01T10:00:00Z');
 		const orders = await invoke<OrderWithItems[]>('list_orders');
 		expect(orders.map((order) => order.id)).toEqual([sameSecond.id, first.id, earlier.id]);
+	});
+});
+
+describe('pending orders', () => {
+	function pendingItem(productId: string, unitPrice: number, quantity: number): PendingOrderItem {
+		return {
+			product_id: productId,
+			product_name: `Product ${productId}`,
+			category_id: 'snack',
+			fixed_price: false,
+			unit_price: unitPrice,
+			quantity,
+			comment: 'no sugar',
+			vat: 5.5
+		};
+	}
+
+	function savePending(id: string, items: PendingOrderItem[], weight: number | null = 1.5) {
+		return invoke<PendingOrder>('save_pending_order', { payload: { id, items, weight } });
+	}
+
+	it('saves pending orders and lists them with their lines', async () => {
+		await savePending('first', [pendingItem('a', 120, 2), pendingItem('b', 50, 1)]);
+		await savePending('second', []);
+
+		const pending = await invoke<PendingOrder[]>('list_pending_orders');
+		expect(pending.map((order) => order.id)).toEqual(['first', 'second']);
+		expect(pending[0].weight).toBe(1.5);
+		expect(pending[0].items).toEqual([pendingItem('a', 120, 2), pendingItem('b', 50, 1)]);
+		expect(pending[1].items).toEqual([]);
+	});
+
+	it('replaces the lines of a pending order saved again, and keeps its date', async () => {
+		const first = await savePending('order', [pendingItem('a', 120, 2)]);
+		const second = await savePending('order', [pendingItem('b', 300, 1)]);
+
+		expect(second.created_at).toBe(first.created_at);
+		await expect(invoke('list_pending_orders')).resolves.toEqual([second]);
+	});
+
+	it('keeps pending orders out of the sales', async () => {
+		await savePending('order', [pendingItem('a', 120, 2)]);
+
+		await expect(invoke('list_orders')).resolves.toEqual([]);
+		await expect(invoke('get_dashboard_summary')).resolves.toEqual({
+			total_revenue: 0,
+			total_transactions: 0,
+			per_product: [],
+			per_payment_method: []
+		});
+		await expect(
+			invoke('update_order', { payload: { id: 'order', customer_details: '' } })
+		).rejects.toThrow('Order not found: order');
+	});
+
+	it('removes the pending order that is checked out', async () => {
+		await savePending('order', [pendingItem('a', 120, 2)]);
+		await savePending('other', [pendingItem('b', 50, 1)]);
+
+		const order = await invoke<OrderWithItems>('create_order', {
+			payload: {
+				items: [{ product_id: 'a', product_name: 'Product a', unit_price: 120, quantity: 2 }],
+				payment_method: 'card',
+				pending_order_id: 'order'
+			}
+		});
+
+		const pending = await invoke<PendingOrder[]>('list_pending_orders');
+		expect(pending.map((p) => p.id)).toEqual(['other']);
+		await expect(invoke('list_orders')).resolves.toEqual([order]);
+	});
+
+	it('never deletes or overwrites a sale', async () => {
+		const sale = await invoke<OrderWithItems>('create_order', {
+			payload: {
+				items: [{ product_id: 'a', product_name: 'Product a', unit_price: 120, quantity: 1 }],
+				payment_method: 'cash'
+			}
+		});
+		await savePending('order', [pendingItem('a', 120, 2)]);
+
+		await invoke('delete_pending_order', { orderId: 'order' });
+		await invoke('delete_pending_order', { orderId: sale.id });
+		await invoke('delete_pending_order', { orderId: 'missing' });
+
+		await expect(invoke('list_pending_orders')).resolves.toEqual([]);
+		await expect(invoke('list_orders')).resolves.toEqual([sale]);
+		await expect(savePending(sale.id, [])).rejects.toThrow(`Order already checked out: ${sale.id}`);
+	});
+
+	it('validates the lines of a pending order', async () => {
+		await expect(savePending('order', [pendingItem('a', 120, 0)])).rejects.toThrow(
+			'Invalid quantity 0 for product a'
+		);
+		await expect(savePending('order', [], -1)).rejects.toThrow(
+			'Weight must be a non-negative finite number'
+		);
+		await expect(savePending('order', [{ ...pendingItem('a', 120, 1), vat: 101 }])).rejects.toThrow(
+			'VAT must be'
+		);
+		await expect(invoke('list_pending_orders')).resolves.toEqual([]);
 	});
 });
 

@@ -80,6 +80,35 @@ export interface CreateOrderPayload {
 	payment_method: PaymentMethod;
 	weight?: number | null;
 	customer_details?: string;
+	/** The pending order being checked out: it is removed in the same transaction. */
+	pending_order_id?: string | null;
+}
+
+/** A line of a pending order, with what the sales screen needs to rebuild it. */
+export interface PendingOrderItem {
+	product_id: string;
+	product_name: string;
+	category_id: string;
+	fixed_price: boolean;
+	unit_price: number;
+	quantity: number;
+	comment: string;
+	vat: number;
+}
+
+/** An order being taken on the sales screen: not a sale until it is checked out. */
+export interface PendingOrder {
+	id: string;
+	/** ISO-8601, UTC: when the pending order was first saved. */
+	created_at: string;
+	weight: number | null;
+	items: PendingOrderItem[];
+}
+
+export interface SavePendingOrderPayload {
+	id: string;
+	items: PendingOrderItem[];
+	weight?: number | null;
 }
 
 export interface UpdateOrderPayload {

@@ -13,8 +13,8 @@
     "windows": [
       {
         "title": "PoS Sum",
-        "width": 900,
-        "height": 700,
+        "width": 950,
+        "height": 750,
         "minWidth": 600,
         "minHeight": 700
       }

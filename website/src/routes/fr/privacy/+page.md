@@ -43,7 +43,7 @@ PoS-Sum fonctionne entièrement hors-ligne. Quand internet est disponible, l'app
 
 Ces requêtes ne contiennent aucune information sur vous, votre boutique ou vos ventes. Comme n'importe quel site web, GitHub voit l'adresse IP d'où vient la requête : voir la [déclaration de confidentialité de GitHub](https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement).
 
-Sur Android, la permission « Internet » sert uniquement à cette vérification.
+Sur Android, la permission "Internet" sert uniquement à cette vérification.
 
 ## Permissions
 
