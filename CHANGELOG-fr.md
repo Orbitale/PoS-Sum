@@ -1,4 +1,4 @@
-# À venir...
+# v1.2.1 (2026-12-30)
 
 - Point de vente : la commande en cours est désormais enregistrée au fur et à mesure, et elle est conservée quand vous changez de page ou redémarrez l'application
 - Point de vente : plusieurs commandes peuvent être en attente en même temps : "Nouvelle commande" en commence une autre en gardant celle en cours, et des onglets au-dessus de la commande en cours permettent de passer de l'une à l'autre. "Effacer" ferme la commande, et l'encaissement la retire des onglets
@@ -9,7 +9,7 @@
 - Android : les fichiers partagés avec d'autres applications sont limités au dossier des photos prises avec l'appareil
 - Site web : nouvelle page de politique de signature du code, nécessaire pour faire signer les fichiers Windows par la SignPath Foundation dans une prochaine version
 
-# v1.2.0
+# v1.2.0 (2026-12-30)
 
 - Android : l'application est prête à être publiée sur Google Play. Les versions de production produisent désormais aussi un Android App Bundle (`.aab`), exigé par Google Play
 - Vérification des mises à jour : le bouton de téléchargement ouvre désormais le Google Play Store quand l'application a été installée depuis celui-ci, et le site web sinon

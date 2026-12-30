@@ -1,4 +1,4 @@
-# Upcoming...
+# v1.2.1 (2026-12-30)
 
 - Point of sale: the current order is now saved as you go, so it is kept when you change page or restart the app
 - Point of sale: several orders can be pending at the same time: "New order" starts another order and keeps the current one, and tabs above the current order switch between them. "Clear" closes the order, and checkout removes it from the tabs
@@ -9,7 +9,7 @@
 - Android: files shared with other apps are limited to the camera captures folder
 - Website: new code signing policy page, needed to have the Windows files signed by SignPath Foundation in a future version
 
-# v1.2.0
+# v1.2.0 (2026-12-30)
 
 - Android: the app is ready to be published on Google Play. Release builds now also produce an Android App Bundle (`.aab`), required by Google Play
 - Update check: the download button now opens the Google Play Store when the app was installed from it, and the website otherwise
@@ -19,7 +19,7 @@
 - Android: release builds can be made without a signing key (left unsigned), and debug builds no longer require one
 - Website: new privacy policy page
 
-# v1.1.2
+# v1.1.2 (2026-12-09)
 
 - Add an update check in the configuration: when a new version is available on GitHub, it lists the changes since the installed version, with a button to download it. On Android, the app now requests internet access, only for this check
 
