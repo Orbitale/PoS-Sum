@@ -11,6 +11,8 @@ Cette politique de confidentialité s'applique à l'application PoS-Sum, sur tou
 
 PoS-Sum ne collecte **aucune donnée personnelle**. Pas de compte, pas de statistiques, pas de publicité, pas de pistage. Les développeurs de PoS-Sum ne reçoivent jamais aucune information sur vous, votre boutique ou vos ventes.
 
+PoS-Sum est un logiciel libre et open source, sous [licence GNU AGPL v3](https://github.com/Orbitale/PoS-Sum/blob/main/LICENSE). Il est fourni **sans aucune garantie**, mais tout son [code source](https://github.com/Orbitale/PoS-Sum) est public : chacun peut l'auditer, de la façon qu'il souhaite, pour vérifier ce qu'il fait et s'assurer qu'il ne contient aucune faille de sécurité.
+
 ## Données enregistrées par l'application
 
 Tout ce que vous saisissez dans PoS-Sum (produits, catégories, commandes, coordonnées des clients inscrites sur les factures, configuration de la boutique) est enregistré **uniquement sur votre appareil**, dans le stockage privé de l'application. Ces données ne sont jamais envoyées nulle part.

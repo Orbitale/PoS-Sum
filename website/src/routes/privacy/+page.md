@@ -11,6 +11,8 @@ This privacy policy applies to the PoS-Sum application, on every platform it is 
 
 PoS-Sum collects **no personal data**. There is no account, no analytics, no advertising, and no tracking. The developers of PoS-Sum never receive any information about you, your shop or your sales.
 
+PoS-Sum is free and open source software, under the [GNU AGPL v3 license](https://github.com/Orbitale/PoS-Sum/blob/main/LICENSE). It comes with **no warranty whatsoever**, but its whole [source code](https://github.com/Orbitale/PoS-Sum) is public: anyone can audit it, in any way they want, to check what it does and make sure it has no security flaw.
+
 ## Data stored by the application
 
 Everything you enter in PoS-Sum (products, categories, orders, customer details written on invoices, shop configuration) is stored **only on your device**, in the application's private storage. This data is never sent anywhere.
