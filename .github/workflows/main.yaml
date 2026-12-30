@@ -7,6 +7,10 @@ on:
   pull_request:
     branches: [main]
 
+# Read-only token: this workflow also runs on pull requests.
+permissions:
+  contents: read
+
 jobs:
   build:
     strategy:
@@ -20,9 +24,10 @@ jobs:
 
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
       - name: 🗄️ Setup Rust cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           key: ${{ matrix.os }}-${{ hashFiles('src-tauri/Cargo.lock') }}
           path: |
@@ -32,7 +37,7 @@ jobs:
             ./src-tauri/target
 
       - name: 🦀 Install Rust
-        uses: actions-rs/toolchain@v1
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with: { toolchain: stable }
 
       - name: 🌐 Update MSEdge webdriver (windowsonly)
@@ -55,13 +60,13 @@ jobs:
               libayatana-appindicator3-dev \
               librsvg2-dev
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
-          version: 10
+          version: 12.30.1
           cache: true
 
       - name: 🟢 Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'pnpm'

@@ -19,7 +19,7 @@ Tout ce que vous saisissez dans PoS-Sum (produits, catégories, commandes, coord
 
 Elles ne sortent de l'application que lorsque vous le décidez vous-même, par exemple quand vous exportez un fichier CSV ou enregistrez une sauvegarde de la base de données : le fichier est alors écrit à l'endroit que vous choisissez, et vous décidez de ce qu'il en advient.
 
-Sur Android, désinstaller l'application supprime toutes ses données de votre appareil.
+Sur Android, les données sont exclues des sauvegardes Google et des transferts vers un nouvel appareil, et désinstaller l'application les supprime de votre appareil.
 
 Sur Windows, Linux et macOS, les données sont conservées dans votre dossier personnel, dans un répertoire géré par votre système d'exploitation, et elles **ne sont pas supprimées lors de la désinstallation de l'application** : vous retrouvez ainsi vos produits et vos ventes si vous la réinstallez. Vous pouvez supprimer ce répertoire vous-même à tout moment, ou vérifier qu'il a bien disparu, même après la désinstallation. Il contient la base de données (`pos_sum.db`), ses sauvegardes, et les préférences d'affichage de l'application (langue, affichage des catégories) :
 

@@ -1,3 +1,11 @@
+# Upcoming...
+
+- Security: the app now enforces a strict Content Security Policy: it only runs its own code, and only contacts GitHub, for the update check
+- CSV exports: a cell that a spreadsheet would run as a formula (starting with `=`, `+`, `-` or `@`) is now prefixed with `'`, so opening an export can no longer run a formula hidden in a product name
+- Saves: a save is now restored only if its structure is exactly the one of a PoS-Sum database, so a file received from someone else cannot carry triggers that would change the next sales
+- Android: sales and customer details now stay on the device: they are no longer included in Google backups, nor transferred to a new device
+- Android: files shared with other apps are limited to the camera captures folder
+
 # v1.2.0
 
 - Android: the app is ready to be published on Google Play. Release builds now also produce an Android App Bundle (`.aab`), required by Google Play

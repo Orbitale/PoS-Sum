@@ -712,6 +712,34 @@ fn remove_database_files(path: &str) {
     }
 }
 
+type Schema = Vec<(String, String, Option<String>)>;
+
+/// Tables, indexes, triggers and views of a database, with the SQL that created them.
+fn database_schema(conn: &Connection) -> Result<Schema, String> {
+    let mut stmt = conn
+        .prepare(
+            "SELECT type, name, sql FROM sqlite_master
+             WHERE name NOT LIKE 'sqlite_stat%'
+             ORDER BY type, name",
+        )
+        .map_err(|e| format!("Failed to read the database structure: {e}"))?;
+    let rows = stmt
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+        .map_err(|e| format!("Failed to read the database structure: {e}"))?;
+    rows.collect::<Result<Schema, _>>()
+        .map_err(|e| format!("Failed to read the database structure: {e}"))
+}
+
+/// Schema created by the migrations, which every up-to-date PoS-Sum database has.
+fn expected_schema() -> Result<Schema, String> {
+    let mut conn =
+        Connection::open_in_memory().map_err(|e| format!("Failed to open database: {e}"))?;
+    rusqlite_migration::Migrations::new(crate::db::migrations())
+        .to_latest(&mut conn)
+        .map_err(|e| format!("Migration error: {e}"))?;
+    database_schema(&conn)
+}
+
 fn restore_from_copy(
     conn: &mut Connection,
     save_path: &Path,
@@ -736,6 +764,16 @@ fn restore_from_copy(
     rusqlite_migration::Migrations::new(crate::db::migrations())
         .to_latest(&mut copy)
         .map_err(|e| format!("Migration error: {e}"))?;
+
+    // A save is a database file that may come from someone else: it is only restored when, once migrated,
+    // its structure is exactly the one of the migrations. Otherwise, it could carry triggers or views
+    // that would silently change the next sales, or tables without their constraints.
+    if database_schema(&copy)? != expected_schema()? {
+        return Err(
+            "Invalid save: its structure is not the one of a PoS-Sum database (unexpected tables, constraints, triggers or views)"
+                .to_string(),
+        );
+    }
 
     let backup = Backup::new(&copy, conn).map_err(|e| format!("Restore error: {e}"))?;
     match backup.step(-1).map_err(|e| format!("Restore error: {e}"))? {
@@ -1802,5 +1840,74 @@ mod tests {
             .iter()
             .any(|e| e.id == "theme"));
         assert_eq!(std::fs::read(&save_path).unwrap(), saved_bytes);
+    }
+
+    /// Creates a valid, up-to-date save, then lets `tamper` change its structure.
+    fn tampered_save(dir: &TempDir, file_name: &str, tamper: &str) {
+        let mut save = Connection::open(dir.0.join(file_name)).unwrap();
+        rusqlite_migration::Migrations::new(crate::db::migrations())
+            .to_latest(&mut save)
+            .unwrap();
+        save.execute_batch(tamper).unwrap();
+    }
+
+    #[test]
+    fn restore_database_save_rejects_saves_with_triggers_or_views() {
+        let dir = TempDir::new();
+        let db = dir.open_db();
+        make_product(&db, "Cola", 150, "drinks");
+        tampered_save(
+            &dir,
+            "pos_sum_trigger.db",
+            "CREATE TRIGGER halve_sales AFTER INSERT ON orders
+             BEGIN UPDATE orders SET total = total / 2 WHERE id = NEW.id; END;",
+        );
+        tampered_save(
+            &dir,
+            "pos_sum_view.db",
+            "CREATE VIEW all_orders AS SELECT * FROM orders;",
+        );
+
+        for file_name in ["pos_sum_trigger.db", "pos_sum_view.db"] {
+            let result = restore_database_save_inner(&db, file_name.to_string());
+            assert!(result
+                .unwrap_err()
+                .starts_with("Invalid save: its structure"));
+        }
+        assert_eq!(product_names(&db), ["Cola"]);
+    }
+
+    #[test]
+    fn restore_database_save_rejects_saves_with_a_modified_structure() {
+        let dir = TempDir::new();
+        let db = dir.open_db();
+        make_product(&db, "Cola", 150, "drinks");
+        tampered_save(&dir, "pos_sum_table.db", "CREATE TABLE extra (id TEXT);");
+        tampered_save(
+            &dir,
+            "pos_sum_index.db",
+            "CREATE INDEX extra_index ON orders (total);",
+        );
+
+        for file_name in ["pos_sum_table.db", "pos_sum_index.db"] {
+            let result = restore_database_save_inner(&db, file_name.to_string());
+            assert!(result
+                .unwrap_err()
+                .starts_with("Invalid save: its structure"));
+        }
+        assert_eq!(product_names(&db), ["Cola"]);
+    }
+
+    #[test]
+    fn saves_created_by_the_application_have_the_expected_structure() {
+        let dir = TempDir::new();
+        let db = dir.open_db();
+        make_product(&db, "Cola", 150, "drinks");
+        let file_name = create_database_save_inner(&db, String::new(), date(1, 10, 0, 0)).unwrap();
+        make_product(&db, "Water", 100, "drinks");
+
+        restore_database_save_inner(&db, file_name).unwrap();
+
+        assert_eq!(product_names(&db), ["Cola"]);
     }
 }

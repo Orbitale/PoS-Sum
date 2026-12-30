@@ -9,6 +9,25 @@ describe('csv helpers', () => {
 		expect(quoteCsv('say "hi"')).toBe('"say ""hi"""');
 	});
 
+	it('neutralises cells that spreadsheets would run as formulas', () => {
+		expect(quoteCsv('=HYPERLINK("https://example.com")')).toBe(
+			'"\'=HYPERLINK(""https://example.com"")"'
+		);
+		expect(quoteCsv('+cmd')).toBe('"\'+cmd"');
+		expect(quoteCsv('-1+2')).toBe('"\'-1+2"');
+		expect(quoteCsv('@SUM(A1)')).toBe('"\'@SUM(A1)"');
+		expect(quoteCsv('\t=1')).toBe('"\'\t=1"');
+		expect(quoteCsv('\r=1')).toBe('"\'\r=1"');
+	});
+
+	it('keeps numbers, even negative, and text that only contains formula characters later', () => {
+		expect(quoteCsv('-1.50')).toBe('"-1.50"');
+		expect(quoteCsv('+3')).toBe('"+3"');
+		expect(quoteCsv('12')).toBe('"12"');
+		expect(quoteCsv('Café = thé')).toBe('"Café = thé"');
+		expect(quoteCsv('')).toBe('""');
+	});
+
 	it('formats cents for CSV cells', () => {
 		expect(centsToEurosCsv(150)).toBe('1.50');
 		expect(centsToEurosCsv(0)).toBe('0.00');

@@ -19,7 +19,7 @@ Everything you enter in PoS-Sum (products, categories, orders, customer details 
 
 It only leaves the application when you choose to do so yourself, for example when you export a CSV file or save a backup of the database: the file is then written where you choose, and what happens to it is up to you.
 
-On Android, uninstalling the application deletes all its data from your device.
+On Android, the data is excluded from Google backups and from transfers to a new device, and uninstalling the application deletes it from your device.
 
 On Windows, Linux and macOS, the data is stored in your personal folder, in a directory managed by your operating system, and it is **not deleted when you uninstall the application**: this way, you keep your products and sales if you reinstall it. You can delete this directory yourself at any time, or check that it is gone, even after uninstalling. It contains the database (`pos_sum.db`), its backups, and the display preferences of the application (language, category display):
 
