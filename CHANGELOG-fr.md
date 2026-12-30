@@ -1,4 +1,4 @@
-# Prochaine version...
+# v1.2.0
 
 - Android : l'application est prête à être publiée sur Google Play. Les versions de production produisent désormais aussi un Android App Bundle (`.aab`), exigé par Google Play
 - Vérification des mises à jour : le bouton de téléchargement ouvre désormais le Google Play Store quand l'application a été installée depuis celui-ci, et le site web sinon

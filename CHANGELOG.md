@@ -1,4 +1,4 @@
-# Upcoming version...
+# v1.2.0
 
 - Android: the app is ready to be published on Google Play. Release builds now also produce an Android App Bundle (`.aab`), required by Google Play
 - Update check: the download button now opens the Google Play Store when the app was installed from it, and the website otherwise
