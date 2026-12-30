@@ -51,6 +51,12 @@ Run the `pnpm tauri build` command to build the project for production.
 - The app as a simple executable file is in the `src-tauri/target/release/pos_sum` file (or `pos_sum.exe` on Windows)
 - Several installers for your platform are located in the `src-tauri/target/release/bundle/` directory.
 
+## Code signing policy
+
+Free code signing will be provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). This is not in place yet: the Windows files are still released unsigned.
+
+The Windows files of each release will be signed in the `.github/workflows/release.yaml` workflow, after a manual approval on SignPath. What will be signed is described in `.signpath/artifact-configuration.xml`. See the full [code signing policy](https://pos-sum.app/code-signing/).
+
 ## Website
 
 The project website is in the `website/` directory. It is built with [Sveltepress](https://sveltepress.site) from Markdown files, in English (`website/src/routes/**/+page.md`) and French (`website/src/routes/fr/**/+page.md`).

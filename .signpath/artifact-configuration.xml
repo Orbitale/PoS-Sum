@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for the Windows files of a release.
+  SignPath reads its own copy, set in the SignPath project: paste this file there after changing it.
+
+  The root is the ZIP that actions/upload-artifact makes from the "unsigned/" folder of the release workflow.
+  The executable is signed both on its own and inside the MSI installer (deep signing), so that the
+  installed app is signed too. SignPath Foundation requires the product name and version to be checked.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <!-- Release version without its "v", passed by the release workflow. -->
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="PoS-Sum_windows_x64.exe" product-name="PoS-Sum" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+    <msi-file path="PoS-Sum_windows_x64.msi">
+      <pe-file path="**/*.exe" max-matches="unbounded" product-name="PoS-Sum" product-version="${version}">
+        <authenticode-sign />
+      </pe-file>
+      <authenticode-sign />
+    </msi-file>
+  </zip-file>
+</artifact-configuration>

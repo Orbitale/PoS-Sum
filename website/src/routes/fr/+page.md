@@ -29,3 +29,7 @@ features:
 ## Captures d'écran
 
 <Screenshots lang="fr" />
+
+## Politique de signature du code
+
+Les fichiers Windows seront signés gratuitement par [SignPath.io](https://about.signpath.io/), avec un certificat de la [SignPath Foundation](https://signpath.org/). Voir la [politique de signature du code (code signing policy)](/fr/code-signing/).

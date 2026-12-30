@@ -5,6 +5,7 @@
 - Sauvegardes : une sauvegarde n'est désormais restaurée que si sa structure est exactement celle d'une base PoS-Sum, pour qu'un fichier reçu de quelqu'un d'autre ne puisse pas contenir de déclencheurs qui modifieraient les ventes suivantes
 - Android / Play Store : les ventes et les coordonnées des clients restent désormais sur l'appareil : elles ne sont plus incluses dans les sauvegardes Google, ni transférées vers un nouvel appareil
 - Android : les fichiers partagés avec d'autres applications sont limités au dossier des photos prises avec l'appareil
+- Site web : nouvelle page de politique de signature du code, nécessaire pour faire signer les fichiers Windows par la SignPath Foundation dans une prochaine version
 
 # v1.2.0
 

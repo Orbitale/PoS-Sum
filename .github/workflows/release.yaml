@@ -49,6 +49,7 @@ jobs:
     # Job-level permissions replace the workflow-level ones, so "contents: write" is repeated here.
     permissions:
       contents: write # upload files to the release
+      actions: read # let SignPath download the unsigned Windows files stored as a workflow artifact
       id-token: write # get the OIDC token used to sign the attestations with Sigstore
       attestations: write # store the attestations on the repository
       artifact-metadata: write # create the artifact storage records
@@ -64,7 +65,10 @@ jobs:
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with: { version: 12.30.1 }
       - run: pnpm install --frozen-lockfile
-      - run: echo "$TAG" > release-name
+      - id: version
+        run: |
+          echo "$TAG" > release-name
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
       - name: 🦀 Install Rust
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
@@ -84,9 +88,55 @@ jobs:
         if: matrix.name == 'windows'
         run: |
           pnpm tauri build --bundles msi
-          mkdir -p out
-          cp src-tauri/target/release/pos_sum.exe out/PoS-Sum_windows_x64.exe
-          cp src-tauri/target/release/bundle/msi/*.msi out/PoS-Sum_windows_x64.msi
+          mkdir -p out unsigned
+          cp src-tauri/target/release/pos_sum.exe unsigned/PoS-Sum_windows_x64.exe
+          cp src-tauri/target/release/bundle/msi/*.msi unsigned/PoS-Sum_windows_x64.msi
+
+      # Windows files are signed by SignPath, with the certificate of SignPath Foundation (free for open source),
+      # so that Smart App Control and SmartScreen do not block them. What gets signed is described in
+      # .signpath/artifact-configuration.xml. Signing is enabled once the SIGNPATH_ORGANIZATION_ID repository
+      # variable exists; until then, the files are released unsigned, as before.
+      - name: Upload unsigned Windows files for signing
+        id: upload-unsigned
+        if: matrix.name == 'windows' && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-unsigned
+          path: unsigned/
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Sign Windows files (SignPath)
+        if: matrix.name == 'windows' && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          # Checked by the artifact configuration against the version written in the files ("v1.2.3" -> "1.2.3").
+          parameters: |
+            version: "${{ steps.version.outputs.version }}"
+          # Each signing request is approved by hand on SignPath: wait up to 4 hours for it.
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 14400
+          output-artifact-directory: out
+
+      - name: Check the Windows signatures
+        if: matrix.name == 'windows' && vars.SIGNPATH_ORGANIZATION_ID != ''
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem out/PoS-Sum_windows_x64.exe, out/PoS-Sum_windows_x64.msi -ErrorAction Stop
+          foreach ($file in $files) {
+            $signature = Get-AuthenticodeSignature $file.FullName
+            Write-Output "$($file.Name): $($signature.Status), $($signature.SignerCertificate.Subject)"
+            if ($signature.Status -ne 'Valid') { exit 1 }
+          }
+
+      - name: Keep the Windows files unsigned (SignPath not configured)
+        if: matrix.name == 'windows' && vars.SIGNPATH_ORGANIZATION_ID == ''
+        run: cp unsigned/* out/
 
       - name: Build (Linux)
         if: startsWith(matrix.name, 'linux')

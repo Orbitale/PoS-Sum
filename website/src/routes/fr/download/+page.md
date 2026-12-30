@@ -29,3 +29,7 @@ gh attestation verify PoS-Sum_windows_x64.exe --repo Orbitale/PoS-Sum
 ```
 
 Remplacez `PoS-Sum_windows_x64.exe` par le nom du fichier que vous avez téléchargé.
+
+## Politique de signature du code
+
+Les fichiers Windows seront signés avec un certificat de la SignPath Foundation, pour que Windows ne les bloque pas. D'ici là, Windows peut afficher un avertissement ou les bloquer (contrôle intelligent des applications). Voir la [politique de signature du code (code signing policy)](/fr/code-signing/).

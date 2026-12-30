@@ -5,6 +5,7 @@
 - Saves: a save is now restored only if its structure is exactly the one of a PoS-Sum database, so a file received from someone else cannot carry triggers that would change the next sales
 - Android: sales and customer details now stay on the device: they are no longer included in Google backups, nor transferred to a new device
 - Android: files shared with other apps are limited to the camera captures folder
+- Website: new code signing policy page, needed to have the Windows files signed by SignPath Foundation in a future version
 
 # v1.2.0
 
